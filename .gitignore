@@ -2,3 +2,5 @@
 .claude/
 *.mp4
 __pycache__/
+.wrangler/
+node_modules/

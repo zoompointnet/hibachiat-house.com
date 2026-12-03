@@ -4,3 +4,5 @@ wrangler.jsonc
 .gitignore
 .git
 .claude
+.wrangler
+node_modules
