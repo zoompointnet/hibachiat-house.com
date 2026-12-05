@@ -9,7 +9,7 @@ BASE = 'https://hibachiat-house.com'
 BRAND = 'Hibachi at House'                       # TODO confirm exact brand name
 TEL = ''                                         # TODO e.g. '+14045550123'  (empty = placeholder mode)
 TEL_DISPLAY = '(XXX) XXX-XXXX'                   # TODO e.g. '(404) 555-0123'
-EMAIL = 'info@hibachiat-house.com'               # TODO confirm mailbox exists
+EMAIL = 'Hibachiathouse@gmail.com'
 FORM_ENDPOINT = ''                               # TODO Formspree / Worker URL; empty = form opens a pre-filled email
 STATE = 'Georgia'
 CSSV = 2                                         # bump after CSS/JS edits (assets are cached as immutable)
