@@ -12,7 +12,7 @@ TEL_DISPLAY = '(XXX) XXX-XXXX'                   # TODO e.g. '(404) 555-0123'
 EMAIL = 'info@hibachiat-house.com'               # TODO confirm mailbox exists
 FORM_ENDPOINT = ''                               # TODO Formspree / Worker URL; empty = form opens a pre-filled email
 STATE = 'Georgia'
-CSSV = 1                                         # bump after CSS/JS edits (assets are cached as immutable)
+CSSV = 2                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
 TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
@@ -31,21 +31,19 @@ def call(label=None, cls='ghost lg', cta='call'):
     lab = label or ('Call ' + TEL_DISPLAY if TEL else 'Call or Text Us')
     return f'<a class="btn {cls}" href="{TEL_HREF}" data-cta="{cta}">{lab}</a>'
 
-HERO_ART = '''<svg class="hero-art" viewBox="0 0 560 460" role="img" aria-label="Illustration of a hibachi chef's teppanyaki grill with flames">
-<defs><radialGradient id="g1" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#ff7a3d" stop-opacity=".55"/><stop offset="1" stop-color="#15110e" stop-opacity="0"/></radialGradient>
-<linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d9420f"/><stop offset=".55" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
-<linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a40"/><stop offset="1" stop-color="#2a211b"/></linearGradient></defs>
-<rect width="560" height="460" fill="#1d1612"/><rect width="560" height="460" fill="url(#g1)"/>
-<g fill="#e0a63c" opacity=".7"><circle cx="120" cy="90" r="3"/><circle cx="430" cy="70" r="2.5"/><circle cx="380" cy="140" r="2"/><circle cx="170" cy="150" r="2"/><circle cx="300" cy="60" r="3"/></g>
-<path d="M280 330c-70 0-92-58-58-108 10 30 30 34 34 18 6-34-4-66 26-104 2 38 34 50 42 88 4-16 18-24 26-40 22 52 10 146-70 146z" fill="url(#fl)"/>
-<path d="M282 318c-34 0-46-30-26-56 6 14 18 14 18 4 2-18 0-34 16-50 2 22 22 30 22 54 4-8 10-12 14-20 10 30 0 68-44 68z" fill="#ffe3a3" opacity=".85"/>
-<rect x="70" y="330" width="420" height="34" rx="8" fill="url(#pl)"/><rect x="90" y="364" width="380" height="54" rx="6" fill="#2a211b"/>
-<rect x="70" y="330" width="420" height="5" fill="#8a776a"/>
-<g fill="#f4eadc"><ellipse cx="150" cy="326" rx="26" ry="7"/><ellipse cx="410" cy="326" rx="30" ry="7"/></g>
-<g fill="#ff9a5c"><rect x="132" y="314" width="12" height="10" rx="3"/><rect x="150" y="312" width="12" height="11" rx="3"/><rect x="395" y="313" width="14" height="10" rx="3"/><rect x="414" y="312" width="12" height="11" rx="3"/></g>
-<path d="M470 250l-60 70" stroke="#cfc3b8" stroke-width="8" stroke-linecap="round"/><path d="M455 236l-8 30 22-8z" fill="#cfc3b8"/>
-<text x="280" y="446" text-anchor="middle" fill="#e0a63c" font-family="Helvetica,Arial,sans-serif" font-size="15" letter-spacing="4">PRIVATE CHEF · YOUR BACKYARD</text>
-</svg>'''
+def photo(name, alt, cls='', eager=False, sizes='(max-width: 860px) 100vw, 560px'):
+    """Responsive <img> from assets/img/<name>-1400.webp and -800.webp (made by tools/optimize_images.py)."""
+    w, h = Image.open(os.path.join(ROOT, 'assets/img', name + '-1400.webp')).size
+    load = ' fetchpriority="high"' if eager else ' loading="lazy" decoding="async"'
+    c = f' class="{cls}"' if cls else ''
+    src = f'/assets/img/{name}-1400.webp'
+    srcset = f'/assets/img/{name}-800.webp 800w, {src} 1400w'
+    return f'<img src="{src}" srcset="{srcset}" sizes="{sizes}" alt="{e(alt)}" width="{w}" height="{h}"{load}{c}>'
+
+PHOTOS = {
+ 'backyard-night-party': 'Backyard hibachi dinner at night: U-shaped tables under string lights facing the hibachi grill and sauce bottles',
+ 'tent-party-setup': 'Daytime hibachi party: tables set in a U-shape under a white tent with the flat-top hibachi grill and propane tank beside them',
+}
 
 FAQ = [
  ('How does hibachi at home work?', f'A private hibachi chef comes to your home or venue anywhere we serve in {STATE}, sets up a propane teppanyaki grill outdoors, and cooks fried rice, vegetables and your chosen proteins right in front of your guests, with the tricks and showmanship you know from a hibachi restaurant. When the party is over, the chef packs up the grill.'),
@@ -66,7 +64,7 @@ NAV = [('/menu/', 'Menu'), ('/how-it-works/', 'How It Works'), ('/service-areas/
 
 BUSINESS = {
  '@context': 'https://schema.org', '@type': ['FoodService', 'LocalBusiness'], '@id': BASE + '/#business',
- 'name': BRAND, 'url': BASE + '/', 'email': EMAIL, 'image': BASE + '/assets/img/og.jpg',
+ 'name': BRAND, 'url': BASE + '/', 'email': EMAIL, 'image': [BASE + '/assets/img/og.jpg', BASE + '/assets/img/backyard-night-party-1400.webp', BASE + '/assets/img/tent-party-setup-1400.webp'],
  'description': f'Private hibachi chef catering at home in {STATE}. A hibachi chef cooks live on a teppanyaki grill at your backyard party, birthday or event across Metro Atlanta and Georgia.',
  'areaServed': [{'@type': 'State', 'name': STATE}] + [{'@type': 'City', 'name': c + ', GA'} for c in CITIES['Metro Atlanta'][:8]],
  'address': {'@type': 'PostalAddress', 'addressRegion': 'GA', 'addressCountry': 'US'},
@@ -147,7 +145,7 @@ home_body = f'''
 <div class="cta-row">{btn()}{call()}</div>
 <ul class="chips"><li>Fresh fried rice &amp; vegetables</li><li>Chicken · steak · shrimp &amp; more</li><li>Fire show &amp; tricks</li></ul>
 <p class="microcopy" style="margin-top:14px">Free quote · No obligation · Serving {STATE} only</p>
-</div>{HERO_ART}</div></section>
+</div>{photo('backyard-night-party', PHOTOS['backyard-night-party'], 'hero-art', eager=True)}</div></section>
 
 <section class="alt"><div class="wrap"><div class="grid g4 center">
 <div class="stat"><strong>We bring the grill</strong><span class="microcopy">Propane teppanyaki setup</span></div>
@@ -159,6 +157,12 @@ home_body = f'''
 <section><div class="wrap"><div class="center"><h2>Perfect for every celebration</h2><p class="sub">Skip the restaurant wait and the long table split across the room. Everyone sits together at home while the chef cooks for your group.</p></div>
 <div class="grid g4">{occ_html}</div>
 <p class="center" style="margin-top:28px">{btn('Plan My Party', cta='occasions-quote')}</p></div></section>
+
+<section class="alt"><div class="wrap"><div class="center"><h2>Real hibachi parties at home</h2><p class="sub">This is what a hibachi night looks like: tables around the grill, everyone together, and the chef cooking in the middle of the party.</p></div>
+<div class="grid g2">
+<figure class="photo">{photo('backyard-night-party', PHOTOS['backyard-night-party'], sizes='(max-width: 860px) 100vw, 550px')}<figcaption>An evening backyard party under string lights</figcaption></figure>
+<figure class="photo">{photo('tent-party-setup', PHOTOS['tent-party-setup'], sizes='(max-width: 860px) 100vw, 550px')}<figcaption>A daytime party under a tent, grill set up beside the tables</figcaption></figure>
+</div><p class="center" style="margin-top:28px">{btn('Book a Party Like This', cta='gallery-quote')}</p></div></section>
 
 <section class="tint"><div class="wrap"><div class="center"><h2>Book in 3 easy steps</h2></div>
 <div class="grid g3 steps" style="margin-top:22px">
@@ -211,7 +215,8 @@ hiw = f'''{page_head('How Hibachi at Home Works', 'Everything you need to know t
 <div class="card"><h3>We bring</h3><ul class="checks"><li>A professional hibachi chef</li><li>A propane teppanyaki grill</li><li>Fresh ingredients, proteins and sauces</li><li>The hibachi show</li></ul></div>
 <div class="card"><h3>You provide</h3><ul class="checks"><li>Tables and chairs for your guests</li><li>Plates, utensils and drinks</li><li>A flat outdoor space for the grill (patio, deck, driveway or covered area)</li></ul></div>
 </div>
-<p class="microcopy center" style="margin-top:18px">We will confirm the exact details for your party when you book.</p></div></section>
+<p class="microcopy center" style="margin-top:18px">We will confirm the exact details for your party when you book.</p>
+<figure class="photo" style="margin-top:30px">{photo('tent-party-setup', PHOTOS['tent-party-setup'], sizes='(max-width: 1140px) 100vw, 1100px')}<figcaption>A typical setup: tables in a U-shape so every guest can watch the chef, with the grill on a flat outdoor spot nearby.</figcaption></figure></div></section>
 <section><div class="wrap" style="max-width:820px"><h2>Tips for a great hibachi party</h2>
 <ul class="checks"><li>Arrange tables in a U-shape facing the grill so every guest can see the show.</li><li>Book two to four weeks ahead for weekends and holidays.</li><li>Let us know about allergies and kids’ portions in your quote request.</li><li>Plan a covered area if rain is in the forecast.</li></ul>
 <p style="margin-top:24px">{btn('Get a Free Quote', cta='hiw-quote')}</p></div></section>
@@ -261,20 +266,24 @@ for path, (title, desc, body, schema, cur) in pages.items():
 nf = f'<section class="page-head"><div class="wrap"><h1>Page not found</h1><p>Sorry, we can’t find that page.</p><p style="margin-top:20px">{btn("Get a Quote")} <a class="btn ghost lg" href="/" style="color:#fff!important;border-color:#fff">Back to home</a></p></div></section>'
 open(os.path.join(ROOT, '404.html'), 'w', encoding='utf-8').write(layout('/404.html', f'Page not found | {BRAND}', 'Page not found.', nf, noindex=True))
 
-# ---------- OG image + favicon (generated, no stock photos) ----------
+# ---------- OG image (from client photo) + favicon ----------
 img_dir = os.path.join(ROOT, 'assets/img'); os.makedirs(img_dir, exist_ok=True)
 def font(size):
     for p in ['/System/Library/Fonts/Supplemental/Arial Bold.ttf', '/System/Library/Fonts/Helvetica.ttc']:
         if os.path.exists(p):
             return ImageFont.truetype(p, size)
     return ImageFont.load_default()
-og = Image.new('RGB', (1200, 630), (21, 17, 14)); d = ImageDraw.Draw(og)
-for r in range(420, 0, -6):
-    a = int(90 * (1 - r / 420)); d.ellipse((900 - r, 330 - r, 900 + r, 330 + r), fill=(21 + a * 2, 17 + a // 2, 14))
-d.text((80, 170), 'HIBACHI AT HOME · GEORGIA', font=font(30), fill=(224, 166, 60))
-d.text((80, 225), 'Private Hibachi Chef', font=font(76), fill=(255, 255, 255))
-d.text((80, 315), 'Live at Your House', font=font(76), fill=(255, 122, 61))
-d.text((80, 440), 'hibachiat-house.com  ·  Free quote', font=font(32), fill=(230, 214, 196))
+og = Image.open(os.path.join(img_dir, 'backyard-night-party-1400.webp')).convert('RGB')
+ow, oh = og.size; ch = round(ow * 630 / 1200); top = max(0, (oh - ch) // 2)
+og = og.crop((0, top, ow, top + ch)).resize((1200, 630), Image.LANCZOS)
+shade = Image.new('L', (1200, 630)); sd = ImageDraw.Draw(shade)
+for x in range(1200):
+    sd.line([(x, 0), (x, 630)], fill=int(225 * max(0, 1 - x / 820)))
+og = Image.composite(Image.new('RGB', og.size, (21, 17, 14)), og, shade); d = ImageDraw.Draw(og)
+d.text((70, 170), 'HIBACHI AT HOME · GEORGIA', font=font(30), fill=(224, 166, 60))
+d.text((70, 225), 'Private Hibachi Chef', font=font(72), fill=(255, 255, 255))
+d.text((70, 312), 'Live at Your House', font=font(72), fill=(255, 122, 61))
+d.text((70, 440), 'hibachiat-house.com  ·  Free quote', font=font(30), fill=(230, 214, 196))
 og.save(os.path.join(img_dir, 'og.jpg'), quality=85)
 fv = Image.new('RGB', (192, 192), (21, 17, 14)); d = ImageDraw.Draw(fv)
 d.ellipse((26, 26, 166, 166), fill=(217, 66, 15)); d.text((96, 98), 'H', font=font(96), fill=(255, 255, 255), anchor='mm')
