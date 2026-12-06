@@ -10,7 +10,7 @@ BRAND = 'Hibachi at House'                       # TODO confirm exact brand name
 TEL = ''                                         # TODO e.g. '+14045550123'  (empty = placeholder mode)
 TEL_DISPLAY = '(XXX) XXX-XXXX'                   # TODO e.g. '(404) 555-0123'
 EMAIL = 'Hibachiathouse@gmail.com'
-ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
+ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=39807633&ref=embedded_csp'
 STATE = 'Georgia'
 CSSV = 3                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
