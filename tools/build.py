@@ -10,9 +10,9 @@ BRAND = 'Hibachi at House'                       # TODO confirm exact brand name
 TEL = ''                                         # TODO e.g. '+14045550123'  (empty = placeholder mode)
 TEL_DISPLAY = '(XXX) XXX-XXXX'                   # TODO e.g. '(404) 555-0123'
 EMAIL = 'Hibachiathouse@gmail.com'
-FORM_ENDPOINT = ''                               # TODO Formspree / Worker URL; empty = form opens a pre-filled email
+ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
 STATE = 'Georgia'
-CSSV = 2                                         # bump after CSS/JS edits (assets are cached as immutable)
+CSSV = 3                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
 TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
@@ -24,7 +24,7 @@ CITIES = {
  'Coastal & South Georgia': ['Savannah', 'Brunswick', 'St. Simons Island', 'Columbus', 'Valdosta'],
 }  # TODO client to confirm which areas they actually travel to
 
-def btn(label='Get a Free Quote', href='/book/', cta='quote', cls='lg', arrow=True):
+def btn(label='Book Your Party', href='/book/', cta='book', cls='lg', arrow=True):
     arr = ' →' if arrow else ''
     return f'<a class="btn {cls}" href="{href}" data-cta="{cta}">{label}{arr}</a>'
 def call(label=None, cls='ghost lg', cta='call'):
@@ -47,12 +47,12 @@ PHOTOS = {
 
 FAQ = [
  ('How does hibachi at home work?', f'A private hibachi chef comes to your home or venue anywhere we serve in {STATE}, sets up a propane teppanyaki grill outdoors, and cooks fried rice, vegetables and your chosen proteins right in front of your guests, with the tricks and showmanship you know from a hibachi restaurant. When the party is over, the chef packs up the grill.'),
- ('Which areas in Georgia do you serve?', 'We serve Metro Atlanta and many cities across Georgia, including Marietta, Alpharetta, Roswell, Lawrenceville, Athens, Macon, Augusta, Savannah and Columbus. Send us your address in the quote form and we will confirm availability and any travel fee.'),
- ('How much does a hibachi party cost?', 'Pricing depends on your guest count, protein choices, date and location. Request a free quote and we will reply with an exact price for your party, with no obligation.'),
+ ('Which areas in Georgia do you serve?', 'We serve Metro Atlanta and many cities across Georgia, including Marietta, Alpharetta, Roswell, Lawrenceville, Athens, Macon, Augusta, Savannah and Columbus. Choose your date on our online booking page, or email us your city, and we will confirm availability and any travel fee.'),
+ ('How much does a hibachi party cost?', 'Pricing depends on your guest count, protein choices, date and location. You can see availability and book online, or email us your party details for an exact price.'),
  ('What do I need to provide?', 'Usually just tables, chairs, plates, utensils and drinks for your guests, plus a flat outdoor space for the grill. We bring the chef, the grill, the food and the sauces. We will confirm the details with you when you book.'),
  ('Can the chef cook indoors?', 'For safety, the grill is set up outdoors or in a covered open-air area such as a patio, deck, porch or garage with the door open.'),
  ('How far in advance should I book?', 'Weekends and holidays fill up first, so we recommend booking two to four weeks ahead. Last-minute requests are welcome too, just ask and we will check the schedule.'),
- ('Can you handle allergies or dietary needs?', 'Tell us about allergies, vegetarian guests or other needs in the quote form. We will let you know what we can accommodate before you book.'),
+ ('Can you handle allergies or dietary needs?', 'Tell us about allergies, vegetarian guests or other needs when you book online or by email. We will let you know what we can accommodate.'),
  ('What if it rains?', 'The chef can cook under a covered outdoor space. If there is none, contact us and we will work with you on options.'),
 ]  # TODO client to confirm what they provide, indoor/rain policy, deposit and cancellation policy
 def faq_html(items=FAQ):
@@ -105,28 +105,28 @@ def layout(path, title, desc, body, extra_schema=(), current=None, noindex=False
 {ld}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topbar">Private hibachi chef parties across {STATE} · <a href="/book/" data-cta="topbar-quote">Get your free quote</a></div>
+<div class="topbar">Private hibachi chef parties across {STATE} · <a href="/book/" data-cta="topbar-book">Book your party online</a></div>
 <header class="site"><div class="wrap nav">
 <a class="brand" href="/">Hibachi <span>at House</span></a>
 <button class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button>
-<nav class="menu" id="menu" aria-label="Main">{nav}<a class="btn sm" href="/book/" data-cta="menu-quote">Get a Quote</a></nav>
+<nav class="menu" id="menu" aria-label="Main">{nav}<a class="btn sm" href="/book/" data-cta="menu-book">Book Now</a></nav>
 </div></header>
 <main id="main">{body}</main>
 <footer class="site"><div class="wrap"><div class="fgrid">
 <div><h4>{BRAND}</h4><p>Private hibachi chef catering at home. We bring the grill, the chef and the show to backyard parties across Metro Atlanta and {STATE}.</p>
-<p><a href="/book/" data-cta="footer-quote">Request a free quote →</a></p></div>
+<p><a href="/book/" data-cta="footer-book">Book your party online →</a></p></div>
 <div><h4>Contact</h4><p>{tel_line}<a href="mailto:{EMAIL}">{EMAIL}</a></p><p>Serving {STATE} only<br><a href="/service-areas/">See service areas</a></p></div>
-<div><h4>Explore</h4><ul>{foot_links}<li><a href="/book/">Book / Get a Quote</a></li></ul></div>
+<div><h4>Explore</h4><ul>{foot_links}<li><a href="/book/">Book Online</a></li></ul></div>
 </div><div class="copy">© 2026 {BRAND}. All rights reserved. · Web Design and Marketing by <a href="https://zoompoint.net" rel="noopener">ZOOMPOINT</a></div></div></footer>
-<div class="mbar"><a class="call" href="{TEL_HREF}" data-cta="mbar-call">Call</a><a class="book" href="/book/" data-cta="mbar-quote">Get a Quote</a><a class="text" href="{SMS_HREF}" data-cta="mbar-text">Text</a></div>
+<div class="mbar"><a class="call" href="{TEL_HREF}" data-cta="mbar-call">Call</a><a class="book" href="/book/" data-cta="mbar-book">Book Now</a><a class="text" href="{SMS_HREF}" data-cta="mbar-text">Text</a></div>
 <script src="/assets/js/main.js?v={CSSV}" defer></script>
 </body></html>'''
 
 def page_head(h1, lead, crumb):
     return f'<section class="page-head"><div class="wrap"><div class="crumbs"><a href="/">Home</a> / {e(crumb)}</div><h1>{h1}</h1><p>{lead}</p></div></section>'
 
-def final_cta(h='Bring the hibachi restaurant to your backyard', p=f'Tell us your date, city and guest count. We will reply with a free, no-obligation quote.'):
-    return f'<section class="final"><div class="wrap"><h2>{h}</h2><p>{p}</p><div class="cta-row" style="justify-content:center">{btn("Get My Free Quote", cta="final-quote")}{call()}</div></div></section>'
+def final_cta(h='Bring the hibachi restaurant to your backyard', p='Pick your date and time online in a few minutes. Serving homes and venues across Georgia.'):
+    return f'<section class="final"><div class="wrap"><h2>{h}</h2><p>{p}</p><div class="cta-row" style="justify-content:center">{btn("Book Your Party", cta="final-book")}{call()}</div></div></section>'
 
 pages = {}
 
@@ -144,7 +144,7 @@ home_body = f'''
 <p class="lead">We bring the teppanyaki grill, the chef and the show to your backyard, patio or event across Metro Atlanta and {STATE}. You enjoy the party; we cook, entertain and clean up the grill.</p>
 <div class="cta-row">{btn()}{call()}</div>
 <ul class="chips"><li>Fresh fried rice &amp; vegetables</li><li>Chicken · steak · shrimp &amp; more</li><li>Fire show &amp; tricks</li></ul>
-<p class="microcopy" style="margin-top:14px">Free quote · No obligation · Serving {STATE} only</p>
+<p class="microcopy" style="margin-top:14px">Book online in minutes · Serving {STATE} only</p>
 </div>{photo('backyard-night-party', PHOTOS['backyard-night-party'], 'hero-art', eager=True)}</div></section>
 
 <section class="alt"><div class="wrap"><div class="grid g4 center">
@@ -156,38 +156,38 @@ home_body = f'''
 
 <section><div class="wrap"><div class="center"><h2>Perfect for every celebration</h2><p class="sub">Skip the restaurant wait and the long table split across the room. Everyone sits together at home while the chef cooks for your group.</p></div>
 <div class="grid g4">{occ_html}</div>
-<p class="center" style="margin-top:28px">{btn('Plan My Party', cta='occasions-quote')}</p></div></section>
+<p class="center" style="margin-top:28px">{btn('Plan My Party', cta='occasions-book')}</p></div></section>
 
 <section class="alt"><div class="wrap"><div class="center"><h2>Real hibachi parties at home</h2><p class="sub">This is what a hibachi night looks like: tables around the grill, everyone together, and the chef cooking in the middle of the party.</p></div>
 <div class="grid g2">
 <figure class="photo">{photo('backyard-night-party', PHOTOS['backyard-night-party'], sizes='(max-width: 860px) 100vw, 550px')}<figcaption>An evening backyard party under string lights</figcaption></figure>
 <figure class="photo">{photo('tent-party-setup', PHOTOS['tent-party-setup'], sizes='(max-width: 860px) 100vw, 550px')}<figcaption>A daytime party under a tent, grill set up beside the tables</figcaption></figure>
-</div><p class="center" style="margin-top:28px">{btn('Book a Party Like This', cta='gallery-quote')}</p></div></section>
+</div><p class="center" style="margin-top:28px">{btn('Book a Party Like This', cta='gallery-book')}</p></div></section>
 
 <section class="tint"><div class="wrap"><div class="center"><h2>Book in 3 easy steps</h2></div>
 <div class="grid g3 steps" style="margin-top:22px">
-<div class="step"><h3>Request a quote</h3><p>Send your date, city, guest count and protein preferences. It takes about one minute.</p></div>
-<div class="step"><h3>Confirm your party</h3><p>We reply with your price and details. Confirm, and your chef is on the calendar.</p></div>
+<div class="step"><h3>Pick your date</h3><p>Open our online booking page and choose an available date and time for your party.</p></div>
+<div class="step"><h3>Share your details</h3><p>Add your address, guest count and protein preferences. You get a confirmation by email.</p></div>
 <div class="step"><h3>Enjoy the show</h3><p>Set out tables, chairs and plates. Your chef arrives, sets up and cooks a hibachi dinner for everyone.</p></div>
-</div><p class="center" style="margin-top:28px">{btn('Start My Quote', cta='steps-quote')}</p></div></section>
+</div><p class="center" style="margin-top:28px">{btn('Start Booking', cta='steps-book')}</p></div></section>
 
 <section class="alt"><div class="wrap"><div class="grid g2" style="align-items:center">
-<div><h2>What’s on the grill</h2><p>Every guest gets a classic hibachi dinner cooked fresh on the teppan grill. Choose your proteins when you request a quote.</p>
+<div><h2>What’s on the grill</h2><p>Every guest gets a classic hibachi dinner cooked fresh on the teppan grill. Share your protein choices when you book.</p>
 <ul class="checks"><li>Hibachi fried rice and grilled vegetables</li><li>Proteins such as chicken, steak, shrimp and salmon</li><li>Premium upgrades such as filet mignon, scallops and lobster tail</li><li>Signature yum yum sauce and ginger sauce</li></ul>
 <p style="margin-top:20px"><a class="btn ghost" href="/menu/" data-cta="home-menu">See the Menu</a></p></div>
-<div class="notice"><h3>Pricing, made simple</h3><p style="margin:0">Your price depends on guest count, protein choices, date and location. Request a free quote and we will send an exact price for your party, with no obligation.</p><p style="margin:14px 0 0">{btn('Get Pricing', cta='pricing-quote', cls='sm')}</p></div>
+<div class="notice"><h3>Pricing, made simple</h3><p style="margin:0">Your price depends on guest count, protein choices, date and location. Questions about pricing? Email us your guest count and city and we will send an exact price.</p><p style="margin:14px 0 0">{btn('Book Online', cta='pricing-book', cls='sm')} <a href="mailto:{EMAIL}" data-cta="pricing-email">Email us</a></p></div>
 </div></div></section>
 
 <section><div class="wrap"><div class="grid g2" style="align-items:center">
 <div><h2>Serving Metro Atlanta and all of {STATE}</h2><p>We travel to homes, rentals and venues across {STATE}, including {e(metro)}, plus Athens, Macon, Augusta, Savannah and Columbus.</p>
 <p><a href="/service-areas/">See all Georgia service areas →</a></p></div>
-<div class="notice"><h3>Not sure if we cover your city?</h3><p style="margin:0">Add your address to the quote form and we will confirm availability within {STATE}.</p></div>
+<div class="notice"><h3>Not sure if we cover your city?</h3><p style="margin:0">Email us your city or add your address when you book, and we will confirm availability within {STATE}.</p></div>
 </div></div></section>
 
 <section class="tint"><div class="wrap" style="max-width:820px"><div class="center"><h2>Frequently asked questions</h2></div>{faq_html(FAQ[:5])}
 <p class="center" style="margin-top:20px"><a href="/faq/">More questions and answers →</a></p></div></section>
 {final_cta()}'''
-pages['/'] = (f'Hibachi at Home in Georgia | Private Hibachi Chef Atlanta | {BRAND}', f'Private hibachi chef parties at your home in Atlanta and across Georgia. We bring the grill, the chef and the show. Get a free quote in one minute.', home_body, [faq_schema(FAQ[:5])], '/')
+pages['/'] = (f'Hibachi at Home in Georgia | Private Hibachi Chef Atlanta | {BRAND}', f'Private hibachi chef parties at your home in Atlanta and across Georgia. We bring the grill, the chef and the show. Book online in minutes.', home_body, [faq_schema(FAQ[:5])], '/')
 
 # ---------- MENU ----------
 menu_body = f'''{page_head('Hibachi at Home Menu', 'A classic hibachi dinner for every guest, cooked fresh on the grill in front of you.', 'Menu')}
@@ -198,17 +198,17 @@ menu_body = f'''{page_head('Hibachi at Home Menu', 'A classic hibachi dinner for
 <ul class="menu-list"><li><strong>Chicken</strong></li><li><strong>Steak</strong></li><li><strong>Shrimp</strong></li><li><strong>Salmon</strong></li><li><strong>Tofu</strong> (vegetarian)</li><li><strong>Filet mignon</strong> (upgrade)</li><li><strong>Scallops</strong> (upgrade)</li><li><strong>Lobster tail</strong> (upgrade)</li></ul>
 <h2 style="margin-top:40px">Add-ons</h2>
 <ul class="checks"><li>Gyoza and appetizers</li><li>Extra protein portions</li><li>Noodles</li></ul>
-<div class="notice" style="margin-top:36px"><h3>How pricing works</h3><p style="margin:0">Prices depend on guest count, proteins, date and location. Send a quote request and we will reply with an exact price for your party, including any travel fee within {STATE}.</p></div>
-<p class="center" style="margin-top:32px">{btn('Get My Menu Quote', cta='menu-quote')}</p>
+<div class="notice" style="margin-top:36px"><h3>How pricing works</h3><p style="margin:0">Prices depend on guest count, proteins, date and location. Email us your guest count and city for an exact price, including any travel fee within {STATE}, or book your date online.</p></div>
+<p class="center" style="margin-top:32px">{btn('Book Your Party', cta='menu-book')}</p>
 </div></section>
 {final_cta()}'''
-pages['/menu/'] = (f'Hibachi at Home Menu & Pricing | {BRAND} Georgia', 'Hibachi fried rice, vegetables and proteins like chicken, steak, shrimp, salmon, filet mignon and lobster, cooked live at your home in Georgia. Get a free quote.', menu_body, [], '/menu/')
+pages['/menu/'] = (f'Hibachi at Home Menu & Pricing | {BRAND} Georgia', 'Hibachi fried rice, vegetables and proteins like chicken, steak, shrimp, salmon, filet mignon and lobster, cooked live at your home in Georgia. Book online.', menu_body, [], '/menu/')
 
 # ---------- HOW IT WORKS ----------
 hiw = f'''{page_head('How Hibachi at Home Works', 'Everything you need to know to host a private hibachi party at your house.', 'How It Works')}
 <section><div class="wrap"><div class="grid g3 steps">
-<div class="step"><h3>Request a quote</h3><p>Share your date, time, city, guest count and protein choices.</p></div>
-<div class="step"><h3>Confirm and reserve</h3><p>We send your price and party details. Confirm to lock in your chef.</p></div>
+<div class="step"><h3>Book online</h3><p>Choose your date and time, then share your city, guest count and protein choices.</p></div>
+<div class="step"><h3>Get your confirmation</h3><p>You receive a booking confirmation by email. We reach out if we need any details.</p></div>
 <div class="step"><h3>Party day</h3><p>Your chef arrives before dinner time, sets up the grill outdoors and cooks for your group.</p></div>
 </div></div></section>
 <section class="alt"><div class="wrap"><div class="grid g2">
@@ -218,8 +218,8 @@ hiw = f'''{page_head('How Hibachi at Home Works', 'Everything you need to know t
 <p class="microcopy center" style="margin-top:18px">We will confirm the exact details for your party when you book.</p>
 <figure class="photo" style="margin-top:30px">{photo('tent-party-setup', PHOTOS['tent-party-setup'], sizes='(max-width: 1140px) 100vw, 1100px')}<figcaption>A typical setup: tables in a U-shape so every guest can watch the chef, with the grill on a flat outdoor spot nearby.</figcaption></figure></div></section>
 <section><div class="wrap" style="max-width:820px"><h2>Tips for a great hibachi party</h2>
-<ul class="checks"><li>Arrange tables in a U-shape facing the grill so every guest can see the show.</li><li>Book two to four weeks ahead for weekends and holidays.</li><li>Let us know about allergies and kids’ portions in your quote request.</li><li>Plan a covered area if rain is in the forecast.</li></ul>
-<p style="margin-top:24px">{btn('Get a Free Quote', cta='hiw-quote')}</p></div></section>
+<ul class="checks"><li>Arrange tables in a U-shape facing the grill so every guest can see the show.</li><li>Book two to four weeks ahead for weekends and holidays.</li><li>Let us know about allergies and kids’ portions when you book.</li><li>Plan a covered area if rain is in the forecast.</li></ul>
+<p style="margin-top:24px">{btn('Book Your Party', cta='hiw-book')}</p></div></section>
 {final_cta()}'''
 pages['/how-it-works/'] = (f'How Hibachi at Home Works | Private Chef Party Georgia | {BRAND}', 'What a private hibachi chef brings, what you provide and how to plan a hibachi party at home in Georgia. Book in three easy steps.', hiw, [], '/how-it-works/')
 
@@ -227,43 +227,34 @@ pages['/how-it-works/'] = (f'How Hibachi at Home Works | Private Chef Party Geor
 area_blocks = ''.join(f'<div class="card"><h3>{e(r)}</h3><ul class="cities">' + ''.join(f'<li>{e(c)}</li>' for c in cs) + '</ul></div>' for r, cs in CITIES.items())
 sa = f'''{page_head(f'Hibachi at Home Service Areas in {STATE}', f'We bring private hibachi chef parties to homes and venues across {STATE}. We serve {STATE} only.', 'Service Areas')}
 <section><div class="wrap"><div class="grid g2">{area_blocks}</div>
-<div class="notice" style="margin-top:30px"><h3>Don’t see your city?</h3><p style="margin:0">We may still be able to come to you. Add your address to the quote form and we will confirm availability and any travel fee within {STATE}.</p></div>
-<p class="center" style="margin-top:30px">{btn('Check My Date & City', cta='areas-quote')}</p></div></section>
+<div class="notice" style="margin-top:30px"><h3>Don’t see your city?</h3><p style="margin:0">We may still be able to come to you. Email us your address and we will confirm availability and any travel fee within {STATE}.</p></div>
+<p class="center" style="margin-top:30px">{btn('Check My Date & City', cta='areas-book')}</p></div></section>
 {final_cta()}'''
-pages['/service-areas/'] = (f'Hibachi at Home Atlanta & Georgia Service Areas | {BRAND}', f'Private hibachi chef at home in Atlanta, Marietta, Alpharetta, Roswell, Athens, Macon, Augusta, Savannah and across Georgia. Check your city and get a free quote.', sa, [], '/service-areas/')
+pages['/service-areas/'] = (f'Hibachi at Home Atlanta & Georgia Service Areas | {BRAND}', f'Private hibachi chef at home in Atlanta, Marietta, Alpharetta, Roswell, Athens, Macon, Augusta, Savannah and across Georgia. Check your city and book online.', sa, [], '/service-areas/')
 
 # ---------- FAQ ----------
 fq = f'''{page_head('Hibachi at Home FAQ', 'Answers to the questions hosts ask most before booking.', 'FAQ')}
-<section><div class="wrap" style="max-width:820px">{faq_html()}<p class="center" style="margin-top:30px">{btn('Get a Free Quote', cta='faq-quote')}</p></div></section>
+<section><div class="wrap" style="max-width:820px">{faq_html()}<p class="center" style="margin-top:30px">{btn('Book Your Party', cta='faq-book')}</p></div></section>
 {final_cta()}'''
 pages['/faq/'] = (f'Hibachi at Home FAQ: Cost, Setup, Areas | {BRAND} Georgia', 'How hibachi at home works, what it costs, what to provide, rain plans and which Georgia cities we serve. Answers before you book.', fq, [faq_schema()], '/faq/')
 
-# ---------- BOOK / QUOTE ----------
-city_opts = ''.join(f'<option>{e(c)}</option>' for cs in CITIES.values() for c in cs) + '<option>Other Georgia city</option>'
-bk = f'''{page_head('Get a Free Hibachi Party Quote', 'Tell us about your party. We will reply with an exact price and available times. No obligation.', 'Get a Quote')}
+# ---------- BOOK (Acuity Scheduling embed) ----------
+bk = f'''{page_head('Book Your Hibachi Party Online', f'Pick an available date and time and share your party details. Serving homes and venues across {STATE}.', 'Book Online')}
 <section><div class="wrap"><div class="grid g-book">
-<form class="quote" data-endpoint="{FORM_ENDPOINT}" data-email="{EMAIL}" method="post" novalidate>
-<div><label for="q-name">Your name</label><input id="q-name" name="Name" autocomplete="name" required></div>
-<div><label for="q-phone">Phone</label><input id="q-phone" name="Phone" type="tel" autocomplete="tel" required></div>
-<div><label for="q-date">Party date</label><input id="q-date" name="Date" type="date" required></div>
-<div><label for="q-guests">Number of guests</label><input id="q-guests" name="Guests" type="number" min="1" inputmode="numeric" required></div>
-<div class="full"><label for="q-city">City in Georgia</label><select id="q-city" name="City" required><option value="">Choose your city</option>{city_opts}</select></div>
-<div class="full"><label for="q-notes">Proteins, allergies or questions (optional)</label><textarea id="q-notes" name="Notes" rows="3"></textarea></div>
-<div class="full"><button class="btn lg" type="submit" style="width:100%">Send My Quote Request →</button></div>
-<p class="form-note full">We only use your details to reply about your party. We serve {STATE} only.</p>
-<p class="form-status full" role="status" aria-live="polite"></p>
-</form>
-<div><div class="card"><h3>What happens next</h3><ul class="checks"><li>We check chef availability for your date.</li><li>You get an exact price for your party.</li><li>Confirm, and your chef is reserved.</li></ul></div>
-<div class="card" style="margin-top:18px"><h3>Prefer to talk?</h3><p>Call or text <a href="{TEL_HREF}" data-cta="book-call">{TEL_DISPLAY}</a><br>Email <a href="mailto:{EMAIL}">{EMAIL}</a></p></div></div>
-</div></div></section>'''
-pages['/book/'] = (f'Book a Hibachi Chef at Home | Free Quote Georgia | {BRAND}', 'Request a free quote for a private hibachi chef party at your home anywhere in Georgia. Share your date, city and guest count. No obligation.', bk, [], '/book/')
+<div class="acuity"><iframe src="{ACUITY}" title="Schedule your hibachi party" width="100%" height="800" frameborder="0" allow="payment"></iframe>
+<p class="microcopy">Booking page not loading? <a href="{ACUITY.replace('&ref=embedded_csp', '')}" target="_blank" rel="noopener" data-cta="acuity-newtab">Open it in a new tab</a>.</p></div>
+<div><div class="card"><h3>How booking works</h3><ul class="checks"><li>Choose an available date and time.</li><li>Add your address, guest count and preferences.</li><li>Get your confirmation by email.</li></ul></div>
+<div class="card" style="margin-top:18px"><h3>Questions first?</h3><p>Email <a href="mailto:{EMAIL}" data-cta="book-email">{EMAIL}</a><br>Call or text <a href="{TEL_HREF}" data-cta="book-call">{TEL_DISPLAY}</a></p><p class="microcopy">We serve {STATE} only.</p></div></div>
+</div></div></section>
+<script src="https://embed.acuityscheduling.com/js/embed.js" defer></script>'''
+pages['/book/'] = (f'Book a Hibachi Chef at Home Online | Georgia | {BRAND}', 'Book a private hibachi chef party at your home anywhere in Georgia. Pick your date and time online and share your guest count in minutes.', bk, [], '/book/')
 
 for path, (title, desc, body, schema, cur) in pages.items():
     out = os.path.join(ROOT, path.strip('/'), 'index.html') if path != '/' else os.path.join(ROOT, 'index.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(layout(path, title, desc, body, schema, cur))
 
-nf = f'<section class="page-head"><div class="wrap"><h1>Page not found</h1><p>Sorry, we can’t find that page.</p><p style="margin-top:20px">{btn("Get a Quote")} <a class="btn ghost lg" href="/" style="color:#fff!important;border-color:#fff">Back to home</a></p></div></section>'
+nf = f'<section class="page-head"><div class="wrap"><h1>Page not found</h1><p>Sorry, we can’t find that page.</p><p style="margin-top:20px">{btn("Book Now")} <a class="btn ghost lg" href="/" style="color:#fff!important;border-color:#fff">Back to home</a></p></div></section>'
 open(os.path.join(ROOT, '404.html'), 'w', encoding='utf-8').write(layout('/404.html', f'Page not found | {BRAND}', 'Page not found.', nf, noindex=True))
 
 # ---------- OG image (from client photo) + favicon ----------
@@ -283,7 +274,7 @@ og = Image.composite(Image.new('RGB', og.size, (21, 17, 14)), og, shade); d = Im
 d.text((70, 170), 'HIBACHI AT HOME · GEORGIA', font=font(30), fill=(224, 166, 60))
 d.text((70, 225), 'Private Hibachi Chef', font=font(72), fill=(255, 255, 255))
 d.text((70, 312), 'Live at Your House', font=font(72), fill=(255, 122, 61))
-d.text((70, 440), 'hibachiat-house.com  ·  Free quote', font=font(30), fill=(230, 214, 196))
+d.text((70, 440), 'hibachiat-house.com  ·  Book online', font=font(30), fill=(230, 214, 196))
 og.save(os.path.join(img_dir, 'og.jpg'), quality=85)
 fv = Image.new('RGB', (192, 192), (21, 17, 14)); d = ImageDraw.Draw(fv)
 d.ellipse((26, 26, 166, 166), fill=(217, 66, 15)); d.text((96, 98), 'H', font=font(96), fill=(255, 255, 255), anchor='mm')
@@ -301,7 +292,7 @@ open(os.path.join(ROOT, 'llms.txt'), 'w').write(f"""# {BRAND}
 > Private hibachi chef catering at home in {STATE}, USA. A hibachi chef brings a propane teppanyaki grill to your home or venue and cooks fried rice, vegetables and proteins live for your guests. Serves {STATE} only.
 
 - Website: {BASE}/
-- Quote request: {BASE}/book/
+- Online booking (Acuity Scheduling): {BASE}/book/
 - Email: {EMAIL}
 - Service area: {all_cities}
 
@@ -310,6 +301,6 @@ open(os.path.join(ROOT, 'llms.txt'), 'w').write(f"""# {BRAND}
 - [How it works]({BASE}/how-it-works/): what the chef brings and what the host provides
 - [Service areas]({BASE}/service-areas/): Metro Atlanta, North, Central, East, Coastal and South Georgia
 - [FAQ]({BASE}/faq/)
-- [Get a quote]({BASE}/book/)
+- [Book online]({BASE}/book/)
 """)
 print('built', len(pages), 'pages')
