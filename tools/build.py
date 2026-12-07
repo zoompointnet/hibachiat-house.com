@@ -7,8 +7,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 BASE = 'https://hibachiat-house.com'
 BRAND = 'Hibachi at House'                       # TODO confirm exact brand name
-TEL = ''                                         # TODO e.g. '+14045550123'  (empty = placeholder mode)
-TEL_DISPLAY = '(XXX) XXX-XXXX'                   # TODO e.g. '(404) 555-0123'
+TEL = '+14703708241'
+TEL_DISPLAY = '(470) 370-8241'
 EMAIL = 'Hibachiathouse@gmail.com'
 ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
 STATE = 'Georgia'
@@ -293,6 +293,7 @@ open(os.path.join(ROOT, 'llms.txt'), 'w').write(f"""# {BRAND}
 
 - Website: {BASE}/
 - Online booking (Acuity Scheduling): {BASE}/book/
+- Phone (call or text): {TEL_DISPLAY}
 - Email: {EMAIL}
 - Service area: {all_cities}
 
