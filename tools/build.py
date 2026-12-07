@@ -12,10 +12,17 @@ TEL_DISPLAY = '(470) 370-8241'
 EMAIL = 'Hibachiathouse@gmail.com'
 ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
 STATE = 'Georgia'
-CSSV = 3                                         # bump after CSS/JS edits (assets are cached as immutable)
+CSSV = 4                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
 TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
+
+# Client menu (supplied 2026-12-07). Prices in USD.
+PRICE_ADULT, PRICE_KID, EVENT_MIN = 45, 25, 450
+BASE_PROTEINS = ['Chicken', 'Tofu', 'Vegetable']
+UPGRADES = [('Steak', 5), ('Shrimp', 5), ('Salmon', 5), ('Scallop', 5), ('Filet', 15), ('Lobster', 18)]
+APPETIZERS = [('Gyoza (8 pcs)', 10), ('Edamame', 8), ('Noodle', 5)]
+PRICE_LINE = f'${PRICE_ADULT} per adult · ${PRICE_KID} per kid · kids under 3 free · ${EVENT_MIN} event minimum'
 
 CITIES = {
  'Metro Atlanta': ['Atlanta', 'Buckhead', 'Sandy Springs', 'Dunwoody', 'Brookhaven', 'Decatur', 'Smyrna', 'Marietta', 'Kennesaw', 'Roswell', 'Alpharetta', 'Johns Creek', 'Milton', 'Duluth', 'Lawrenceville', 'Suwanee', 'Peachtree City', 'Stockbridge', 'McDonough', 'Douglasville'],
@@ -46,14 +53,15 @@ PHOTOS = {
 }
 
 FAQ = [
- ('How does hibachi at home work?', f'A private hibachi chef comes to your home or venue anywhere we serve in {STATE}, sets up a propane teppanyaki grill outdoors, and cooks fried rice, vegetables and your chosen proteins right in front of your guests, with the tricks and showmanship you know from a hibachi restaurant. When the party is over, the chef packs up the grill.'),
+ ('How does hibachi at home work?', f'A private hibachi chef comes to your home or venue anywhere we serve in {STATE}, sets up a propane teppanyaki grill outdoors or indoors, and cooks fried rice, vegetables and your chosen proteins right in front of your guests, with the tricks and showmanship you know from a hibachi restaurant. When the party is over, the chef packs up the grill.'),
  ('Which areas in Georgia do you serve?', 'We serve Metro Atlanta and many cities across Georgia, including Marietta, Alpharetta, Roswell, Lawrenceville, Athens, Macon, Augusta, Savannah and Columbus. Choose your date on our online booking page, or email us your city, and we will confirm availability and any travel fee.'),
- ('How much does a hibachi party cost?', 'Pricing depends on your guest count, protein choices, date and location. You can see availability and book online, or email us your party details for an exact price.'),
- ('What do I need to provide?', 'Usually just tables, chairs, plates, utensils and drinks for your guests, plus a flat outdoor space for the grill. We bring the chef, the grill, the food and the sauces. We will confirm the details with you when you book.'),
- ('Can the chef cook indoors?', 'For safety, the grill is set up outdoors or in a covered open-air area such as a patio, deck, porch or garage with the door open.'),
+ ('How much does a hibachi party cost?', f'${PRICE_ADULT} per adult and ${PRICE_KID} per kid, and kids under 3 eat free. Each guest gets 2 proteins (chicken, tofu or vegetable), with upgrades such as steak, shrimp, salmon or scallop for +$5, filet for +$15 and lobster for +$18. There is a ${EVENT_MIN} minimum per event, and gratuity is not included.'),
+ ('Is gratuity included?', 'No. Gratuity is not included in the price, so please plan to tip your chef separately.'),
+ ('What do I need to provide?', 'Usually just tables, chairs, plates, utensils and drinks for your guests, plus a flat space for the grill, outdoors or indoors. We bring the chef, the grill, the food and the sauces. We will confirm the details with you when you book.'),
+ ('Can the chef cook indoors?', 'Yes. We offer both outdoor and indoor hibachi. Tell us about your space when you book and we will confirm the best setup for your home or venue.'),
  ('How far in advance should I book?', 'Weekends and holidays fill up first, so we recommend booking two to four weeks ahead. Last-minute requests are welcome too, just ask and we will check the schedule.'),
  ('Can you handle allergies or dietary needs?', 'Tell us about allergies, vegetarian guests or other needs when you book online or by email. We will let you know what we can accommodate.'),
- ('What if it rains?', 'The chef can cook under a covered outdoor space. If there is none, contact us and we will work with you on options.'),
+ ('What if it rains?', 'We offer indoor hibachi as well, so the party can move inside or under a covered outdoor space. Contact us and we will work out the best option with you.'),
 ]  # TODO client to confirm what they provide, indoor/rain policy, deposit and cancellation policy
 def faq_html(items=FAQ):
     return ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in items)
@@ -68,7 +76,9 @@ BUSINESS = {
  'description': f'Private hibachi chef catering at home in {STATE}. A hibachi chef cooks live on a teppanyaki grill at your backyard party, birthday or event across Metro Atlanta and Georgia.',
  'areaServed': [{'@type': 'State', 'name': STATE}] + [{'@type': 'City', 'name': c + ', GA'} for c in CITIES['Metro Atlanta'][:8]],
  'address': {'@type': 'PostalAddress', 'addressRegion': 'GA', 'addressCountry': 'US'},
- 'makesOffer': [{'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': n}} for n in ['Hibachi at home party', 'Private hibachi chef catering', 'Birthday hibachi party', 'Corporate hibachi catering']],
+ 'priceRange': '$$', 'hasMenu': BASE + '/menu/',
+ 'makesOffer': [{'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': 'Hibachi at home party (adult)'}, 'price': PRICE_ADULT, 'priceCurrency': 'USD', 'description': f'Per adult, 2 proteins included. ${EVENT_MIN} minimum per event. Gratuity not included.'},
+                {'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': 'Hibachi at home party (kid)'}, 'price': PRICE_KID, 'priceCurrency': 'USD', 'description': 'Per kid. Kids under 3 eat free.'}],
 }
 if TEL:
     BUSINESS['telephone'] = TEL
@@ -141,9 +151,9 @@ home_body = f'''
 <section class="hero"><div class="wrap"><div>
 <div class="eyebrow">Hibachi at home · {STATE}</div>
 <h1>A Private Hibachi Chef, <em>Live at Your House</em></h1>
-<p class="lead">We bring the teppanyaki grill, the chef and the show to your backyard, patio or event across Metro Atlanta and {STATE}. You enjoy the party; we cook, entertain and clean up the grill.</p>
+<p class="lead">We bring the teppanyaki grill, the chef and the show to your home, backyard or event, outdoors or indoors, across Metro Atlanta and {STATE}. You enjoy the party; we cook, entertain and clean up the grill.</p>
 <div class="cta-row">{btn()}{call()}</div>
-<ul class="chips"><li>Fresh fried rice &amp; vegetables</li><li>Chicken · steak · shrimp &amp; more</li><li>Fire show &amp; tricks</li></ul>
+<ul class="chips"><li>${PRICE_ADULT} per adult</li><li>Outdoor &amp; indoor</li><li>Fire show &amp; tricks</li></ul>
 <p class="microcopy" style="margin-top:14px">Book online in minutes · Serving {STATE} only</p>
 </div>{photo('backyard-night-party', PHOTOS['backyard-night-party'], 'hero-art', eager=True)}</div></section>
 
@@ -172,10 +182,10 @@ home_body = f'''
 </div><p class="center" style="margin-top:28px">{btn('Start Booking', cta='steps-book')}</p></div></section>
 
 <section class="alt"><div class="wrap"><div class="grid g2" style="align-items:center">
-<div><h2>What’s on the grill</h2><p>Every guest gets a classic hibachi dinner cooked fresh on the teppan grill. Share your protein choices when you book.</p>
-<ul class="checks"><li>Hibachi fried rice and grilled vegetables</li><li>Proteins such as chicken, steak, shrimp and salmon</li><li>Premium upgrades such as filet mignon, scallops and lobster tail</li><li>Signature yum yum sauce and ginger sauce</li></ul>
+<div><h2>What’s on the grill</h2><p>Every guest gets a classic hibachi dinner cooked fresh on the teppan grill, with 2 proteins per person. Share your choices when you book.</p>
+<ul class="checks"><li>2 proteins per person: chicken, tofu or vegetable</li><li>Upgrade to steak, shrimp, salmon or scallop for +$5</li><li>Premium filet +$15 and lobster +$18</li><li>Appetizers: gyoza, edamame and noodles</li></ul>
 <p style="margin-top:20px"><a class="btn ghost" href="/menu/" data-cta="home-menu">See the Menu</a></p></div>
-<div class="notice"><h3>Pricing, made simple</h3><p style="margin:0">Your price depends on guest count, protein choices, date and location. Questions about pricing? Email us your guest count and city and we will send an exact price.</p><p style="margin:14px 0 0">{btn('Book Online', cta='pricing-book', cls='sm')} <a href="mailto:{EMAIL}" data-cta="pricing-email">Email us</a></p></div>
+<div class="notice"><h3>Simple, per-person pricing</h3><ul class="price-mini"><li><strong>${PRICE_ADULT}</strong> per adult</li><li><strong>${PRICE_KID}</strong> per kid</li><li><strong>Free</strong> for kids under 3</li></ul><p class="microcopy" style="margin:10px 0 0">${EVENT_MIN} minimum per event · Gratuity not included</p><p style="margin:14px 0 0">{btn('Book Online', cta='pricing-book', cls='sm')} <a href="/menu/" data-cta="pricing-menu">Full menu</a></p></div>
 </div></div></section>
 
 <section><div class="wrap"><div class="grid g2" style="align-items:center">
@@ -187,33 +197,54 @@ home_body = f'''
 <section class="tint"><div class="wrap" style="max-width:820px"><div class="center"><h2>Frequently asked questions</h2></div>{faq_html(FAQ[:5])}
 <p class="center" style="margin-top:20px"><a href="/faq/">More questions and answers →</a></p></div></section>
 {final_cta()}'''
-pages['/'] = (f'Hibachi at Home in Georgia | Private Hibachi Chef Atlanta | {BRAND}', f'Private hibachi chef parties at your home in Atlanta and across Georgia. We bring the grill, the chef and the show. Book online in minutes.', home_body, [faq_schema(FAQ[:5])], '/')
+pages['/'] = (f'Hibachi at Home in Georgia | Private Hibachi Chef Atlanta | {BRAND}', f'Private hibachi chef parties at your home in Atlanta and across Georgia. From $45 per adult. We bring the grill, the chef and the show. Book online in minutes.', home_body, [faq_schema(FAQ[:5])], '/')
 
 # ---------- MENU ----------
-menu_body = f'''{page_head('Hibachi at Home Menu', 'A classic hibachi dinner for every guest, cooked fresh on the grill in front of you.', 'Menu')}
-<section><div class="wrap" style="max-width:900px">
-<h2>Included with every guest</h2>
-<ul class="checks"><li>Hibachi fried rice</li><li>Grilled hibachi vegetables</li><li>Signature yum yum sauce and ginger sauce</li></ul>
-<h2 style="margin-top:40px">Choose your proteins</h2>
-<ul class="menu-list"><li><strong>Chicken</strong></li><li><strong>Steak</strong></li><li><strong>Shrimp</strong></li><li><strong>Salmon</strong></li><li><strong>Tofu</strong> (vegetarian)</li><li><strong>Filet mignon</strong> (upgrade)</li><li><strong>Scallops</strong> (upgrade)</li><li><strong>Lobster tail</strong> (upgrade)</li></ul>
-<h2 style="margin-top:40px">Add-ons</h2>
-<ul class="checks"><li>Gyoza and appetizers</li><li>Extra protein portions</li><li>Noodles</li></ul>
-<div class="notice" style="margin-top:36px"><h3>How pricing works</h3><p style="margin:0">Prices depend on guest count, proteins, date and location. Email us your guest count and city for an exact price, including any travel fee within {STATE}, or book your date online.</p></div>
-<p class="center" style="margin-top:32px">{btn('Book Your Party', cta='menu-book')}</p>
+up_html = ''.join(f'<li><span>{e(n)}</span><span class="price">+${p}</span></li>' for n, p in UPGRADES)
+app_html = ''.join(f'<li><span>{e(n)}</span><span class="price">${p}</span></li>' for n, p in APPETIZERS)
+menu_body = f'''{page_head('Hibachi at Home Menu & Prices', f'Outdoor and indoor hibachi, cooked fresh in front of your guests. ${PRICE_ADULT} per adult, ${PRICE_KID} per kid.', 'Menu')}
+<section><div class="wrap" style="max-width:920px">
+<h2>Price per guest</h2>
+<div class="grid g3 price-cards">
+<div class="card center"><div class="amount">${PRICE_ADULT}</div><h3>Per adult</h3><p>2 proteins included</p></div>
+<div class="card center"><div class="amount">${PRICE_KID}</div><h3>Per kid</h3><p>2 proteins included</p></div>
+<div class="card center"><div class="amount">Free</div><h3>Kids under 3</h3><p>No charge</p></div>
+</div>
+<div class="notice" style="margin-top:22px"><h3>Good to know</h3><ul class="checks"><li><strong>${EVENT_MIN} minimum</strong> per event</li><li>Gratuity is <strong>not included</strong></li><li>Outdoor and indoor hibachi available</li></ul></div>
+
+<h2 style="margin-top:44px">Proteins</h2>
+<p><strong>2 proteins per person</strong>, with your choice of <strong>{', '.join(BASE_PROTEINS[:-1]).lower()} or {BASE_PROTEINS[-1].lower()}</strong> included.</p>
+<h3 style="margin-top:22px">Protein upgrades</h3>
+<ul class="price-list">{up_html}</ul>
+<p class="microcopy">Upgrade prices are added per protein.</p>
+
+<h2 style="margin-top:44px">Appetizers &amp; add-ons</h2>
+<ul class="price-list">{app_html}</ul>
+
+<p class="center" style="margin-top:36px">{btn('Book Your Party', cta='menu-book')}</p>
+<p class="microcopy center">Questions about the menu? Call or text <a href="{TEL_HREF}" data-cta="menu-call">{TEL_DISPLAY}</a> or email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 </div></section>
 {final_cta()}'''
-pages['/menu/'] = (f'Hibachi at Home Menu & Pricing | {BRAND} Georgia', 'Hibachi fried rice, vegetables and proteins like chicken, steak, shrimp, salmon, filet mignon and lobster, cooked live at your home in Georgia. Book online.', menu_body, [], '/menu/')
+MENU_SCHEMA = {'@context': 'https://schema.org', '@type': 'Menu', 'name': f'{BRAND} hibachi at home menu', 'url': BASE + '/menu/',
+ 'hasMenuSection': [
+  {'@type': 'MenuSection', 'name': 'Price per guest', 'hasMenuItem': [
+    {'@type': 'MenuItem', 'name': 'Adult hibachi dinner (2 proteins)', 'offers': {'@type': 'Offer', 'price': PRICE_ADULT, 'priceCurrency': 'USD'}},
+    {'@type': 'MenuItem', 'name': 'Kid hibachi dinner (2 proteins)', 'offers': {'@type': 'Offer', 'price': PRICE_KID, 'priceCurrency': 'USD'}},
+    {'@type': 'MenuItem', 'name': 'Kids under 3', 'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}}]},
+  {'@type': 'MenuSection', 'name': 'Protein upgrades', 'hasMenuItem': [{'@type': 'MenuItem', 'name': n + ' upgrade', 'offers': {'@type': 'Offer', 'price': p, 'priceCurrency': 'USD'}} for n, p in UPGRADES]},
+  {'@type': 'MenuSection', 'name': 'Appetizers', 'hasMenuItem': [{'@type': 'MenuItem', 'name': n, 'offers': {'@type': 'Offer', 'price': p, 'priceCurrency': 'USD'}} for n, p in APPETIZERS]}]}
+pages['/menu/'] = (f'Hibachi at Home Menu & Prices: $45 per Adult | {BRAND} Georgia', f'Hibachi at home in Georgia: ${PRICE_ADULT} per adult, ${PRICE_KID} per kid, kids under 3 free, ${EVENT_MIN} minimum. 2 proteins per person, upgrades and appetizers.', menu_body, [MENU_SCHEMA], '/menu/')
 
 # ---------- HOW IT WORKS ----------
 hiw = f'''{page_head('How Hibachi at Home Works', 'Everything you need to know to host a private hibachi party at your house.', 'How It Works')}
 <section><div class="wrap"><div class="grid g3 steps">
 <div class="step"><h3>Book online</h3><p>Choose your date and time, then share your city, guest count and protein choices.</p></div>
 <div class="step"><h3>Get your confirmation</h3><p>You receive a booking confirmation by email. We reach out if we need any details.</p></div>
-<div class="step"><h3>Party day</h3><p>Your chef arrives before dinner time, sets up the grill outdoors and cooks for your group.</p></div>
+<div class="step"><h3>Party day</h3><p>Your chef arrives before dinner time, sets up the grill outdoors or indoors and cooks for your group.</p></div>
 </div></div></section>
 <section class="alt"><div class="wrap"><div class="grid g2">
 <div class="card"><h3>We bring</h3><ul class="checks"><li>A professional hibachi chef</li><li>A propane teppanyaki grill</li><li>Fresh ingredients, proteins and sauces</li><li>The hibachi show</li></ul></div>
-<div class="card"><h3>You provide</h3><ul class="checks"><li>Tables and chairs for your guests</li><li>Plates, utensils and drinks</li><li>A flat outdoor space for the grill (patio, deck, driveway or covered area)</li></ul></div>
+<div class="card"><h3>You provide</h3><ul class="checks"><li>Tables and chairs for your guests</li><li>Plates, utensils and drinks</li><li>A flat space for the grill: patio, deck, driveway, covered area, or indoors</li></ul></div>
 </div>
 <p class="microcopy center" style="margin-top:18px">We will confirm the exact details for your party when you book.</p>
 <figure class="photo" style="margin-top:30px">{photo('tent-party-setup', PHOTOS['tent-party-setup'], sizes='(max-width: 1140px) 100vw, 1100px')}<figcaption>A typical setup: tables in a U-shape so every guest can watch the chef, with the grill on a flat outdoor spot nearby.</figcaption></figure></div></section>
@@ -298,7 +329,8 @@ open(os.path.join(ROOT, 'llms.txt'), 'w').write(f"""# {BRAND}
 - Service area: {all_cities}
 
 ## Pages
-- [Menu]({BASE}/menu/): fried rice, vegetables, chicken, steak, shrimp, salmon, tofu; upgrades filet mignon, scallops, lobster tail
+- Pricing: {PRICE_LINE}; gratuity not included; outdoor and indoor hibachi
+- [Menu]({BASE}/menu/): 2 proteins per person (chicken, tofu or vegetable); upgrades {', '.join(n + ' +$' + str(p) for n, p in UPGRADES)}; appetizers {', '.join(n + ' $' + str(p) for n, p in APPETIZERS)}
 - [How it works]({BASE}/how-it-works/): what the chef brings and what the host provides
 - [Service areas]({BASE}/service-areas/): Metro Atlanta, North, Central, East, Coastal and South Georgia
 - [FAQ]({BASE}/faq/)
