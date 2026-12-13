@@ -12,7 +12,7 @@ TEL_DISPLAY = '(470) 370-8241'
 EMAIL = 'Hibachiathouse@gmail.com'
 ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
 STATE = 'Georgia'
-CSSV = 5                                         # bump after CSS/JS edits (assets are cached as immutable)
+CSSV = 6                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
 TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
@@ -56,6 +56,16 @@ PHOTOS = {
  'backyard-night-party': 'Backyard hibachi dinner at night: U-shaped tables under string lights facing the hibachi grill and sauce bottles',
  'tent-party-setup': 'Daytime hibachi party: tables set in a U-shape under a white tent with the flat-top hibachi grill and propane tank beside them',
 }
+
+VIDEOS = [  # client clips 2026-12-13, compressed to 540p H.264 in assets/video/ (poster = .webp)
+ ('grill-fire-veggies', 'Fire and fresh vegetables on the grill', 'Hibachi chef cooking vegetables on a flat-top grill with a flame, next to a backyard pool'),
+ ('fried-rice-party', 'Fried rice cooked right at the party', 'Chef tossing fried rice on the hibachi grill while guests sit and watch'),
+ ('guest-catch', 'The crowd-favorite catch game', 'Guests cheering as a party guest catches food tossed by the chef'),
+]
+def video_card(name, cap, alt):
+    return (f'<figure class="clip"><video muted playsinline loop preload="none" poster="/assets/video/{name}.webp" aria-label="{e(alt)}" data-video="{name}">'
+            f'<source src="/assets/video/{name}.mp4" type="video/mp4"></video>'
+            f'<button class="snd" type="button" aria-label="Turn sound on" aria-pressed="false">🔇</button><figcaption>{e(cap)}</figcaption></figure>')
 
 FAQ = [
  ('How does hibachi at home work?', f'A private hibachi chef comes to your home or venue anywhere we serve in {STATE}, sets up a propane teppanyaki grill outdoors or indoors, and cooks fried rice, vegetables and your chosen proteins right in front of your guests, with the tricks and showmanship you know from a hibachi restaurant. When the party is over, the chef packs up the grill.'),
@@ -184,6 +194,10 @@ home_body = f'''
 <div class="stat"><strong>{PAYMENT}</strong><span class="microcopy">Gratuity not included</span></div>
 <div class="stat"><strong>Travel ${TRAVEL_FEE}</strong><span class="microcopy">Up to {TRAVEL_MILES} mi, then ${TRAVEL_PER_MILE}/mile</span></div>
 </div></div></section>
+
+<section class="clips-sec"><div class="wrap"><div class="center"><div class="eyebrow">Real parties · Real guests</div><h2>See a hibachi party at home</h2><p class="sub">Short clips from our real hibachi parties: fire on the grill, fried rice cooked in front of everyone, and guests cheering along with the chef.</p></div>
+<div class="clips">{''.join(video_card(*v) for v in VIDEOS)}</div>
+<p class="center" style="margin-top:26px">{btn('Book Your Party', cta='videos-book')}</p></div></section>
 
 <section><div class="wrap"><div class="center"><h2>Perfect for every celebration</h2><p class="sub">Skip the restaurant wait and the long table split across the room. Everyone sits together at home while the chef cooks for your group.</p></div>
 <div class="grid g4">{occ_html}</div>
