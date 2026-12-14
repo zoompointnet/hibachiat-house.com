@@ -60,7 +60,6 @@ PHOTOS = {
  'hibachi-fire-show': 'Hibachi chef sending up a tall flame at an evening backyard dinner with candlelit tables and white flowers',
  'grill-flames-steak-shrimp': 'Flames rising from the hibachi grill over steak, shrimp and vegetables at a night party',
  'cabin-party-group': 'Large group eating hibachi fried rice at a long outdoor table while the chef cooks at a mountain cabin',
- 'chef-water-gun-fun': 'Hibachi chef playfully aiming a water gun at a laughing guest during an outdoor party',
  'chef-guest-fried-rice': 'Hibachi chef and a guest in a tall chef hat cooking fried rice together on a covered patio',
  'pool-party-aerial': 'Aerial view of a large poolside hibachi party with long tables in a U-shape around the chef and grill',
 }
@@ -70,7 +69,6 @@ GALLERY_PHOTOS = [
  ('grill-flames-steak-shrimp', 'Steak, shrimp and vegetables over the flame'),
  ('pool-party-aerial', 'A big poolside party with tables around the grill'),
  ('cabin-party-group', 'Family dinner at a mountain cabin'),
- ('chef-water-gun-fun', 'Fun and games with the chef'),
  ('chef-guest-fried-rice', 'Cooking fried rice together'),
  ('backyard-night-party', 'An evening backyard party under string lights'),
  ('tent-party-setup', 'A daytime party under a tent'),
