@@ -2,6 +2,7 @@
 
 Everything marked TODO is a placeholder until the client confirms it. Change it here once and rebuild.
 """
+import hashlib
 import json, os, html
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -48,22 +49,31 @@ def photo(name, alt, cls='', eager=False, sizes='(max-width: 860px) 100vw, 560px
     w, h = Image.open(os.path.join(ROOT, 'assets/img', name + '-1400.webp')).size
     load = ' fetchpriority="high"' if eager else ' loading="lazy" decoding="async"'
     c = f' class="{cls}"' if cls else ''
-    src = f'/assets/img/{name}-1400.webp'
-    srcset = f'/assets/img/{name}-800.webp 800w, {src} 1400w'
+    v = '?v=' + hashlib.md5(open(os.path.join(ROOT, 'assets/img', name + '-1400.webp'), 'rb').read()).hexdigest()[:8]
+    src = f'/assets/img/{name}-1400.webp{v}'
+    srcset = f'/assets/img/{name}-800.webp{v} 800w, {src} 1400w'
     return f'<img src="{src}" srcset="{srcset}" sizes="{sizes}" alt="{e(alt)}" width="{w}" height="{h}"{load}{c}>'
 
 PHOTOS = {
  'backyard-night-party': 'Backyard hibachi dinner at night: U-shaped tables under string lights facing the hibachi grill and sauce bottles',
  'tent-party-setup': 'Daytime hibachi party: tables set in a U-shape under a white tent with the flat-top hibachi grill and propane tank beside them',
- 'hibachi-fire-show': 'Hibachi chef lighting a tall flame on the grill while a guest watches at a backyard party',
+ 'hibachi-fire-show': 'Hibachi chef sending up a tall flame at an evening backyard dinner with candlelit tables and white flowers',
+ 'grill-flames-steak-shrimp': 'Flames rising from the hibachi grill over steak, shrimp and vegetables at a night party',
+ 'cabin-party-group': 'Large group eating hibachi fried rice at a long outdoor table while the chef cooks at a mountain cabin',
+ 'chef-water-gun-fun': 'Hibachi chef playfully aiming a water gun at a laughing guest during an outdoor party',
+ 'chef-guest-fried-rice': 'Hibachi chef and a guest in a tall chef hat cooking fried rice together on a covered patio',
  'pool-party-aerial': 'Aerial view of a large poolside hibachi party with long tables in a U-shape around the chef and grill',
  'chef-and-guest-cooking': 'Hibachi chef cooking fried rice on the grill with a guest in a chef hat helping at a backyard party',
 }
 # Gallery photos in display order: (name, caption)
 GALLERY_PHOTOS = [
- ('hibachi-fire-show', 'Fire show at a backyard party'),
+ ('hibachi-fire-show', 'Fire show at an evening backyard dinner'),
+ ('grill-flames-steak-shrimp', 'Steak, shrimp and vegetables over the flame'),
  ('pool-party-aerial', 'A big poolside party with tables around the grill'),
+ ('cabin-party-group', 'Family dinner at a mountain cabin'),
+ ('chef-water-gun-fun', 'Fun and games with the chef'),
  ('chef-and-guest-cooking', 'Guests are welcome to join the chef'),
+ ('chef-guest-fried-rice', 'Cooking fried rice together'),
  ('backyard-night-party', 'An evening backyard party under string lights'),
  ('tent-party-setup', 'A daytime party under a tent'),
 ]
