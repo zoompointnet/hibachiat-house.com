@@ -1,9 +1,13 @@
 {
   "name": "hibachiat-house-com",
   "compatibility_date": "2026-12-01",
+  "main": "worker.js",
   "assets": {
     "directory": ".",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    // only video requests go through worker.js (adds HTTP Range / 206 support for iOS Safari)
+    "run_worker_first": ["/assets/video/*"]
   }
 }
