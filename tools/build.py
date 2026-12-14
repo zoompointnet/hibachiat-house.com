@@ -12,7 +12,7 @@ TEL_DISPLAY = '(470) 370-8241'
 EMAIL = 'Hibachiathouse@gmail.com'
 ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
 STATE = 'Georgia'
-CSSV = 5                                         # bump after CSS/JS edits (assets are cached as immutable)
+CSSV = 6                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
 TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
@@ -55,7 +55,29 @@ def photo(name, alt, cls='', eager=False, sizes='(max-width: 860px) 100vw, 560px
 PHOTOS = {
  'backyard-night-party': 'Backyard hibachi dinner at night: U-shaped tables under string lights facing the hibachi grill and sauce bottles',
  'tent-party-setup': 'Daytime hibachi party: tables set in a U-shape under a white tent with the flat-top hibachi grill and propane tank beside them',
+ 'hibachi-fire-show': 'Hibachi chef lighting a tall flame on the grill while a guest watches at a backyard party',
+ 'pool-party-aerial': 'Aerial view of a large poolside hibachi party with long tables in a U-shape around the chef and grill',
+ 'chef-and-guest-cooking': 'Hibachi chef cooking fried rice on the grill with a guest in a chef hat helping at a backyard party',
 }
+# Gallery photos in display order: (name, caption)
+GALLERY_PHOTOS = [
+ ('hibachi-fire-show', 'Fire show at a backyard party'),
+ ('pool-party-aerial', 'A big poolside party with tables around the grill'),
+ ('chef-and-guest-cooking', 'Guests are welcome to join the chef'),
+ ('backyard-night-party', 'An evening backyard party under string lights'),
+ ('tent-party-setup', 'A daytime party under a tent'),
+]
+# Client videos (supplied 2026-12-13). name, title, description, seconds
+VIDEOS = [
+ ('hibachi-onion-volcano', 'Onion volcano', 'Hibachi chef lights the onion volcano and grills fresh vegetables at a poolside party at home.', 15),
+ ('hibachi-fried-rice', 'Fried rice', 'Hibachi chef cooks fried rice on the flat-top grill while guests watch at a backyard party.', 11),
+ ('hibachi-food-toss', 'Food toss', 'Guests try to catch food tossed by the hibachi chef during a party at home.', 7),
+]
+VIDEO_DATE = '2026-12-12'
+def video_schema(name, title, desc, secs):
+    return {'@context': 'https://schema.org', '@type': 'VideoObject', 'name': f'{title} | {BRAND} hibachi at home', 'description': desc,
+            'thumbnailUrl': f'{BASE}/assets/video/{name}-poster.webp', 'contentUrl': f'{BASE}/assets/video/{name}.mp4',
+            'uploadDate': VIDEO_DATE, 'duration': f'PT{secs}S'}
 
 FAQ = [
  ('How does hibachi at home work?', f'A private hibachi chef comes to your home or venue anywhere we serve in {STATE}, sets up a propane teppanyaki grill outdoors or indoors, and cooks fried rice, vegetables and your chosen proteins right in front of your guests, with the tricks and showmanship you know from a hibachi restaurant. When the party is over, the chef packs up the grill.'),
@@ -75,7 +97,7 @@ def faq_html(items=FAQ):
 def faq_schema(items=FAQ):
     return {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in items]}
 
-NAV = [('/menu/', 'Menu'), ('/how-it-works/', 'How It Works'), ('/service-areas/', 'Service Areas'), ('/faq/', 'FAQ')]
+NAV = [('/menu/', 'Menu'), ('/gallery/', 'Gallery'), ('/how-it-works/', 'How It Works'), ('/service-areas/', 'Service Areas'), ('/faq/', 'FAQ')]
 
 BUSINESS = {
  '@context': 'https://schema.org', '@type': ['FoodService', 'LocalBusiness'], '@id': BASE + '/#business',
@@ -89,6 +111,18 @@ BUSINESS = {
 }
 if TEL:
     BUSINESS['telephone'] = TEL
+
+HEAD_EXTRA = {'/': f'<link rel="preload" as="image" href="/assets/video/{VIDEOS[0][0]}-poster.webp" fetchpriority="high">\n'}
+
+def hero_video():
+    first = VIDEOS[0][0]
+    tabs = ''.join(f'<button type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-src="/assets/video/{n}.mp4" data-poster="/assets/video/{n}-poster.webp" data-name="{n}">{e(t)}</button>' for i, (n, t, d, sec) in enumerate(VIDEOS))
+    return (f'<div class="hero-art hero-video" data-hero-video>'
+            f'<video muted playsinline loop preload="none" poster="/assets/video/{first}-poster.webp" aria-label="Hibachi at home party video">'
+            f'<source src="/assets/video/{first}.mp4" type="video/mp4"></video>'
+            f'<button type="button" class="hv-play" aria-label="Play video">▶</button>'
+            f'<button type="button" class="hv-sound" aria-pressed="false">🔇 Tap for sound</button>'
+            f'<div class="hv-tabs" role="tablist" aria-label="Choose a video">{tabs}</div></div>')
 
 def layout(path, title, desc, body, extra_schema=(), current=None, noindex=False):
     url = BASE + path
@@ -125,7 +159,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#15110e">
 <link rel="icon" type="image/png" href="/assets/img/favicon-192.png"><link rel="apple-touch-icon" href="/assets/img/favicon-192.png">
-<link rel="stylesheet" href="/assets/css/style.css?v={CSSV}">
+{HEAD_EXTRA.get(path, "")}<link rel="stylesheet" href="/assets/css/style.css?v={CSSV}">
 {ld}
 </head><body>
 <!-- Google Tag Manager (noscript) -->
@@ -176,7 +210,7 @@ home_body = f'''
 </ul>
 <div class="cta-row">{btn('Book Your Date', cta='hero-book')}{call()}</div>
 <p class="microcopy">Kids under 3 free · {PAYMENT} · Travel ${TRAVEL_FEE} up to {TRAVEL_MILES} miles · Outdoor &amp; indoor</p>
-</div>{photo('backyard-night-party', PHOTOS['backyard-night-party'], 'hero-art', eager=True)}</div></section>
+</div>{hero_video()}</div></section>
 
 <section class="alt"><div class="wrap"><div class="grid g4 center">
 <div class="stat"><strong>Chef, grill &amp; food</strong><span class="microcopy">All brought to your home</span></div>
@@ -191,9 +225,9 @@ home_body = f'''
 
 <section class="alt"><div class="wrap"><div class="center"><h2>Real hibachi parties at home</h2><p class="sub">This is what a hibachi night looks like: tables around the grill, everyone together, and the chef cooking in the middle of the party.</p></div>
 <div class="grid g2">
-<figure class="photo">{photo('backyard-night-party', PHOTOS['backyard-night-party'], sizes='(max-width: 860px) 100vw, 550px')}<figcaption>An evening backyard party under string lights</figcaption></figure>
-<figure class="photo">{photo('tent-party-setup', PHOTOS['tent-party-setup'], sizes='(max-width: 860px) 100vw, 550px')}<figcaption>A daytime party under a tent, grill set up beside the tables</figcaption></figure>
-</div><p class="center" style="margin-top:28px">{btn('Book a Party Like This', cta='gallery-book')}</p></div></section>
+<figure class="photo">{photo('pool-party-aerial', PHOTOS['pool-party-aerial'], sizes='(max-width: 860px) 100vw, 550px')}<figcaption>A big poolside party with tables around the grill</figcaption></figure>
+<figure class="photo">{photo('hibachi-fire-show', PHOTOS['hibachi-fire-show'], sizes='(max-width: 860px) 100vw, 550px')}<figcaption>The fire show, right in your backyard</figcaption></figure>
+</div><p class="center" style="margin-top:28px">{btn('Book a Party Like This', cta='gallery-book')} &nbsp; <a class="btn ghost lg" href="/gallery/" data-cta="home-gallery">See Videos &amp; Gallery</a></p></div></section>
 
 <section class="tint"><div class="wrap"><div class="center"><h2>Book in 3 easy steps</h2></div>
 <div class="grid g3 steps" style="margin-top:22px">
@@ -218,7 +252,7 @@ home_body = f'''
 <section class="tint"><div class="wrap" style="max-width:820px"><div class="center"><h2>Frequently asked questions</h2></div>{faq_html(FAQ[:5])}
 <p class="center" style="margin-top:20px"><a href="/faq/">More questions and answers →</a></p></div></section>
 {final_cta()}'''
-pages['/'] = (f'Hibachi at Home Georgia: ${PRICE_ADULT} Adults, ${PRICE_KID} Kids | {BRAND}', f'Private hibachi chef at your home in Atlanta & across Georgia. Adults ${PRICE_ADULT}, kids ${PRICE_KID}, ${EVENT_MIN} minimum. Chef, grill & food included. Book online.', home_body, [faq_schema(FAQ[:5])], '/')
+pages['/'] = (f'Hibachi at Home Georgia: ${PRICE_ADULT} Adults, ${PRICE_KID} Kids | {BRAND}', f'Private hibachi chef at your home in Atlanta & across Georgia. Adults ${PRICE_ADULT}, kids ${PRICE_KID}, ${EVENT_MIN} minimum. Chef, grill & food included. Book online.', home_body, [faq_schema(FAQ[:5]), video_schema(*VIDEOS[0])], '/')
 
 # ---------- MENU ----------
 up_html = ''.join(f'<li><span>{e(n)}</span><span class="price">+${p}</span></li>' for n, p in UPGRADES)
@@ -255,6 +289,21 @@ MENU_SCHEMA = {'@context': 'https://schema.org', '@type': 'Menu', 'name': f'{BRA
   {'@type': 'MenuSection', 'name': 'Protein upgrades', 'hasMenuItem': [{'@type': 'MenuItem', 'name': n + ' upgrade', 'offers': {'@type': 'Offer', 'price': p, 'priceCurrency': 'USD'}} for n, p in UPGRADES]},
   {'@type': 'MenuSection', 'name': 'Appetizers', 'hasMenuItem': [{'@type': 'MenuItem', 'name': n, 'offers': {'@type': 'Offer', 'price': p, 'priceCurrency': 'USD'}} for n, p in APPETIZERS]}]}
 pages['/menu/'] = (f'Hibachi at Home Menu & Prices: ${PRICE_ADULT} Adults | {BRAND}', f'Hibachi at home menu in Georgia: adults ${PRICE_ADULT}, kids ${PRICE_KID}, under 3 free, ${EVENT_MIN} minimum. 2 proteins per person, upgrades from +$5, appetizers. Cash only.', menu_body, [MENU_SCHEMA], '/menu/')
+
+# ---------- GALLERY ----------
+vid_cards = ''.join(f'''<figure class="vcard"><video controls playsinline preload="none" poster="/assets/video/{n}-poster.webp" aria-label="{e(t)} video"><source src="/assets/video/{n}.mp4" type="video/mp4"></video><figcaption><strong>{e(t)}</strong>{e(d)}</figcaption></figure>''' for n, t, d, sec in VIDEOS)
+pic_cards = ''.join(f'<figure class="photo"><a href="/assets/img/{n}-1400.webp" data-lightbox data-cta="gallery-photo">{photo(n, PHOTOS[n], sizes="(max-width: 860px) 100vw, 370px")}</a><figcaption>{e(c)}</figcaption></figure>' for n, c in GALLERY_PHOTOS)
+gal = f'''{page_head('Hibachi at Home Gallery', f'Real hibachi parties at home: fire shows, fried rice on the grill and guests joining the fun across {STATE}.', 'Gallery')}
+<section><div class="wrap"><div class="center"><h2>Watch the show</h2><p class="sub">Short clips from real parties. Tap a video to play with sound.</p></div>
+<div class="grid g3 vgrid">{vid_cards}</div></div></section>
+<section class="alt"><div class="wrap"><div class="center"><h2>Party photos</h2><p class="sub">Backyards, patios and poolside parties. Tap a photo to see it larger.</p></div>
+<div class="grid g3 pgrid">{pic_cards}</div>
+<p class="center" style="margin-top:30px">{btn('Book Your Date', cta='gallery-page-book')}</p></div></section>
+<dialog class="lightbox" aria-label="Photo viewer"><button type="button" class="lb-close" aria-label="Close">×</button><img alt=""></dialog>
+{final_cta()}'''
+GALLERY_SCHEMA = [video_schema(*v) for v in VIDEOS] + [{'@context': 'https://schema.org', '@type': 'ImageGallery', 'name': f'{BRAND} hibachi at home gallery', 'url': BASE + '/gallery/',
+  'image': [{'@type': 'ImageObject', 'contentUrl': f'{BASE}/assets/img/{n}-1400.webp', 'caption': c} for n, c in GALLERY_PHOTOS]}]
+pages['/gallery/'] = (f'Hibachi at Home Videos & Photos | {BRAND} Georgia', f'Watch real hibachi at home parties in Georgia: onion volcano, fried rice and food toss. Adults ${PRICE_ADULT}, kids ${PRICE_KID}. Book your date online.', gal, GALLERY_SCHEMA, '/gallery/')
 
 # ---------- HOW IT WORKS ----------
 hiw = f'''{page_head('How Hibachi at Home Works', 'Everything you need to know to host a private hibachi party at your house.', 'How It Works')}
@@ -353,6 +402,7 @@ open(os.path.join(ROOT, 'llms.txt'), 'w').write(f"""# {BRAND}
 - Pricing: {PRICE_LINE}; gratuity not included; cash only; outdoor and indoor hibachi
 - Travel fee: {TRAVEL_LINE}
 - [Menu]({BASE}/menu/): 2 proteins per person (chicken, tofu or vegetable); upgrades {', '.join(n + ' +$' + str(p) for n, p in UPGRADES)}; appetizers {', '.join(n + ' $' + str(p) for n, p in APPETIZERS)}
+- [Gallery]({BASE}/gallery/): party videos (onion volcano, fried rice, food toss) and photos
 - [How it works]({BASE}/how-it-works/): what the chef brings and what the host provides
 - [Service areas]({BASE}/service-areas/): Metro Atlanta, North, Central, East, Coastal and South Georgia
 - [FAQ]({BASE}/faq/)

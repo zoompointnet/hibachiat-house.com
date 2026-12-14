@@ -6,3 +6,5 @@ wrangler.jsonc
 .claude
 .wrangler
 node_modules
+素材
+.DS_Store

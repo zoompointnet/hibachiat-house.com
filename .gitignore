@@ -1,6 +1,8 @@
 .DS_Store
 .claude/
 *.mp4
+!assets/video/*.mp4
 __pycache__/
 .wrangler/
 node_modules/
+素材/
