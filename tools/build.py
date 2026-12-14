@@ -13,7 +13,7 @@ TEL_DISPLAY = '(470) 370-8241'
 EMAIL = 'Hibachiathouse@gmail.com'
 ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
 STATE = 'Georgia'
-CSSV = 6                                         # bump after CSS/JS edits (assets are cached as immutable)
+CSSV = 7                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
 TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
@@ -106,7 +106,7 @@ def faq_schema(items=FAQ):
 NAV = [('/menu/', 'Menu'), ('/gallery/', 'Gallery'), ('/how-it-works/', 'How It Works'), ('/service-areas/', 'Service Areas'), ('/faq/', 'FAQ')]
 
 BUSINESS = {
- '@context': 'https://schema.org', '@type': ['FoodService', 'LocalBusiness'], '@id': BASE + '/#business',
+ '@context': 'https://schema.org', '@type': ['FoodService', 'LocalBusiness'], '@id': BASE + '/#business', 'logo': BASE + '/assets/img/logo-600.png',
  'name': BRAND, 'url': BASE + '/', 'email': EMAIL, 'image': [BASE + '/assets/img/og.jpg', BASE + '/assets/img/backyard-night-party-1400.webp', BASE + '/assets/img/tent-party-setup-1400.webp'],
  'description': f'Private hibachi chef catering at home in {STATE}. A hibachi chef cooks live on a teppanyaki grill at your backyard party, birthday or event across Metro Atlanta and Georgia.',
  'areaServed': [{'@type': 'State', 'name': STATE}] + [{'@type': 'City', 'name': c + ', GA'} for c in CITIES['Metro Atlanta'][:8]],
@@ -129,6 +129,8 @@ def hero_video():
             f'<button type="button" class="hv-play" aria-label="Play video">▶</button>'
             f'<button type="button" class="hv-sound" aria-pressed="false">🔇 Tap for sound</button>'
             f'<div class="hv-tabs" role="tablist" aria-label="Choose a video">{tabs}</div></div>')
+
+LOGO_V = '?v=' + hashlib.md5(open(os.path.join(ROOT, 'assets/img/logo-160.webp'), 'rb').read()).hexdigest()[:8]
 
 def layout(path, title, desc, body, extra_schema=(), current=None, noindex=False):
     url = BASE + path
@@ -164,7 +166,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#15110e">
-<link rel="icon" type="image/png" href="/assets/img/favicon-192.png"><link rel="apple-touch-icon" href="/assets/img/favicon-192.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png{LOGO_V}"><link rel="icon" type="image/png" sizes="192x192" href="/assets/img/favicon-192.png{LOGO_V}"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png{LOGO_V}">
 {HEAD_EXTRA.get(path, "")}<link rel="stylesheet" href="/assets/css/style.css?v={CSSV}">
 {ld}
 </head><body>
@@ -174,13 +176,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <a class="skip" href="#main">Skip to content</a>
 <div class="topbar">Private hibachi chef parties across {STATE} · <a href="/book/" data-cta="topbar-book">Book your party online</a></div>
 <header class="site"><div class="wrap nav">
-<a class="brand" href="/">Hibachi <span>at House</span></a>
+<a class="brand" href="/" aria-label="{BRAND} home"><img src="/assets/img/logo-160.webp{LOGO_V}" srcset="/assets/img/logo-160.webp{LOGO_V} 1x, /assets/img/logo-320.webp{LOGO_V} 2x" alt="{BRAND} logo" width="56" height="56"><span class="brand-name">Hibachi <span>at House</span></span></a>
 <button class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button>
 <nav class="menu" id="menu" aria-label="Main">{nav}<a class="btn sm" href="/book/" data-cta="menu-book">Book Now</a></nav>
 </div></header>
 <main id="main">{body}</main>
 <footer class="site"><div class="wrap"><div class="fgrid">
-<div><h4>{BRAND}</h4><p>Private hibachi chef catering at home. We bring the grill, the chef and the show to backyard parties across Metro Atlanta and {STATE}.</p>
+<div><img class="foot-logo" src="/assets/img/logo-160.webp{LOGO_V}" srcset="/assets/img/logo-160.webp{LOGO_V} 1x, /assets/img/logo-320.webp{LOGO_V} 2x" alt="{BRAND} logo" width="88" height="88" loading="lazy"><h4>{BRAND}</h4><p>Private hibachi chef catering at home. We bring the grill, the chef and the show to backyard parties across Metro Atlanta and {STATE}.</p>
 <p><a href="/book/" data-cta="footer-book">Book your party online →</a></p></div>
 <div><h4>Contact</h4><p>{tel_line}<a href="mailto:{EMAIL}">{EMAIL}</a></p><p>Serving {STATE} only<br><a href="/service-areas/">See service areas</a></p></div>
 <div><h4>Explore</h4><ul>{foot_links}<li><a href="/book/">Book Online</a></li></ul></div>
@@ -382,10 +384,9 @@ d.text((70, 170), 'HIBACHI AT HOME · GEORGIA', font=font(30), fill=(224, 166, 6
 d.text((70, 225), 'Private Hibachi Chef', font=font(72), fill=(255, 255, 255))
 d.text((70, 312), 'Live at Your House', font=font(72), fill=(255, 122, 61))
 d.text((70, 440), 'hibachiat-house.com  ·  Book online', font=font(30), fill=(230, 214, 196))
+lg = Image.open(os.path.join(img_dir, 'logo-600.png')).convert('RGBA').resize((300, 300), Image.LANCZOS)
+og.paste(lg, (870, 300), lg)
 og.save(os.path.join(img_dir, 'og.jpg'), quality=85)
-fv = Image.new('RGB', (192, 192), (21, 17, 14)); d = ImageDraw.Draw(fv)
-d.ellipse((26, 26, 166, 166), fill=(217, 66, 15)); d.text((96, 98), 'H', font=font(96), fill=(255, 255, 255), anchor='mm')
-fv.save(os.path.join(img_dir, 'favicon-192.png'))
 
 # ---------- sitemap, robots, headers, llms ----------
 urls = list(pages.keys())

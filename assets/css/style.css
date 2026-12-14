@@ -130,3 +130,8 @@ dialog.lightbox img{display:block;max-width:100%;max-height:88vh;border-radius:1
 .lb-close{position:absolute;top:8px;right:8px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(21,17,14,.8);color:#fff;font-size:1.6rem;cursor:pointer}
 @media(max-width:860px){.vgrid{grid-template-columns:repeat(3,minmax(200px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.vgrid .vcard{scroll-snap-align:start}}
 @media(min-width:861px){.hero-video{width:auto;max-width:none;height:min(620px,calc(100vh - 150px));min-height:420px}}
+/* logo */
+.brand img{width:56px;height:56px;display:block;flex:none}
+.brand .brand-name{white-space:nowrap;color:var(--coal)}.brand .brand-name span{color:var(--flame)}
+.foot-logo{width:88px;height:88px;display:block;margin:0 0 12px}
+@media(max-width:860px){.brand img{width:46px;height:46px}.brand{font-size:1.15rem}}
