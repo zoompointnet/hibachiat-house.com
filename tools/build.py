@@ -63,7 +63,6 @@ PHOTOS = {
  'chef-water-gun-fun': 'Hibachi chef playfully aiming a water gun at a laughing guest during an outdoor party',
  'chef-guest-fried-rice': 'Hibachi chef and a guest in a tall chef hat cooking fried rice together on a covered patio',
  'pool-party-aerial': 'Aerial view of a large poolside hibachi party with long tables in a U-shape around the chef and grill',
- 'chef-and-guest-cooking': 'Hibachi chef cooking fried rice on the grill with a guest in a chef hat helping at a backyard party',
 }
 # Gallery photos in display order: (name, caption)
 GALLERY_PHOTOS = [
@@ -72,7 +71,6 @@ GALLERY_PHOTOS = [
  ('pool-party-aerial', 'A big poolside party with tables around the grill'),
  ('cabin-party-group', 'Family dinner at a mountain cabin'),
  ('chef-water-gun-fun', 'Fun and games with the chef'),
- ('chef-and-guest-cooking', 'Guests are welcome to join the chef'),
  ('chef-guest-fried-rice', 'Cooking fried rice together'),
  ('backyard-night-party', 'An evening backyard party under string lights'),
  ('tent-party-setup', 'A daytime party under a tent'),
