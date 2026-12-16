@@ -271,7 +271,6 @@ home_body = f'''
 pages['/'] = (f'Hibachi at Home Georgia: ${PRICE_ADULT} Adults, ${PRICE_KID} Kids | {BRAND}', f'Private hibachi chef at home in Atlanta & across Georgia. Adults ${PRICE_ADULT}, kids ${PRICE_KID}, ${EVENT_MIN} minimum. No tax, no deposit up to {DEPOSIT_OVER} guests. Chef, grill & food included.', home_body, [faq_schema(FAQ[:5]), video_schema(*VIDEOS[0])], '/')
 
 # ---------- MENU ----------
-up_html = ''.join(f'<li><span>{e(n)}</span><span class="price">+${p}</span></li>' for n, p in UPGRADES)
 app_html = ''.join(f'<li><span>{e(n)}</span><span class="price">${p}</span></li>' for n, p in APPETIZERS)
 menu_body = f'''{page_head('Hibachi at Home Menu & Prices', f'Outdoor and indoor hibachi, cooked fresh in front of your guests. ${PRICE_ADULT} per adult, ${PRICE_KID} per kid.', 'Menu')}
 <section><div class="wrap" style="max-width:920px">
@@ -282,12 +281,6 @@ menu_body = f'''{page_head('Hibachi at Home Menu & Prices', f'Outdoor and indoor
 <div class="card center"><div class="amount">Free</div><h3>Kids under 3</h3><p>No charge</p></div>
 </div>
 <div class="notice" style="margin-top:22px"><h3>Good to know</h3><ul class="checks"><li><strong>${EVENT_MIN} minimum</strong> per event</li><li><strong>No sales tax</strong>: the prices you see are what you pay (plus travel fee and gratuity)</li><li><strong>No deposit</strong> for parties of {DEPOSIT_OVER} guests or fewer; parties of more than {DEPOSIT_OVER} guests require a deposit</li><li><strong>Cash only</strong>: please have cash ready on the day of your party</li><li>Gratuity is <strong>not included</strong></li><li><strong>Travel fee:</strong> ${TRAVEL_FEE} for up to {TRAVEL_MILES} miles, plus ${TRAVEL_PER_MILE} per mile beyond {TRAVEL_MILES} miles</li><li>Outdoor and indoor hibachi available</li></ul></div>
-
-<h2 style="margin-top:44px">Proteins</h2>
-<p><strong>2 proteins per person</strong>, with your choice of <strong>{', '.join(BASE_PROTEINS[:-1]).lower()} or {BASE_PROTEINS[-1].lower()}</strong> included.</p>
-<h3 style="margin-top:22px">Protein upgrades</h3>
-<ul class="price-list">{up_html}</ul>
-<p class="microcopy">Upgrade prices are added per protein.</p>
 
 <h2 style="margin-top:44px">Appetizers &amp; add-ons</h2>
 <ul class="price-list">{app_html}</ul>
@@ -302,7 +295,6 @@ MENU_SCHEMA = {'@context': 'https://schema.org', '@type': 'Menu', 'name': f'{BRA
     {'@type': 'MenuItem', 'name': 'Adult hibachi dinner (2 proteins)', 'offers': {'@type': 'Offer', 'price': PRICE_ADULT, 'priceCurrency': 'USD'}},
     {'@type': 'MenuItem', 'name': 'Kid hibachi dinner (2 proteins)', 'offers': {'@type': 'Offer', 'price': PRICE_KID, 'priceCurrency': 'USD'}},
     {'@type': 'MenuItem', 'name': 'Kids under 3', 'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}}]},
-  {'@type': 'MenuSection', 'name': 'Protein upgrades', 'hasMenuItem': [{'@type': 'MenuItem', 'name': n + ' upgrade', 'offers': {'@type': 'Offer', 'price': p, 'priceCurrency': 'USD'}} for n, p in UPGRADES]},
   {'@type': 'MenuSection', 'name': 'Appetizers', 'hasMenuItem': [{'@type': 'MenuItem', 'name': n, 'offers': {'@type': 'Offer', 'price': p, 'priceCurrency': 'USD'}} for n, p in APPETIZERS]}]}
 pages['/menu/'] = (f'Hibachi at Home Menu & Prices: ${PRICE_ADULT} Adults | {BRAND}', f'Hibachi at home menu in Georgia: adults ${PRICE_ADULT}, kids ${PRICE_KID}, under 3 free, ${EVENT_MIN} minimum. 2 proteins per person, upgrades from +$5. No sales tax. Cash only.', menu_body, [MENU_SCHEMA], '/menu/')
 
