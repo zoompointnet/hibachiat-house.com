@@ -19,7 +19,7 @@ TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
 
 # Client menu (supplied 2026-12-07). Prices in USD.
-PRICE_ADULT, PRICE_KID, EVENT_MIN = 45, 25, 450
+PRICE_ADULT, PRICE_KID, EVENT_MIN = 50, 30, 500  # client 2026-12-16
 # client 2026-12-16: 2 proteins per adult and per child, chosen from BASE_PROTEINS; only filet and lobster cost extra
 BASE_PROTEINS = ['Chicken', 'Steak', 'Shrimp', 'Scallop', 'Salmon', 'Tofu']
 UPGRADES = [('Filet Mignon', 8), ('Lobster Tail', 15)]
