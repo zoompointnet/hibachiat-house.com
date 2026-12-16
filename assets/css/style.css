@@ -135,3 +135,7 @@ dialog.lightbox img{display:block;max-width:100%;max-height:88vh;border-radius:1
 .brand .brand-name{white-space:nowrap;color:var(--coal)}.brand .brand-name span{color:var(--flame)}
 .foot-logo{width:88px;height:88px;display:block;margin:0 0 12px}
 @media(max-width:860px){.brand img{width:46px;height:46px}.brand{font-size:1.15rem}}
+/* protein choices */
+.pill{display:inline-block;background:#fbe7d9;color:var(--coal);border-radius:999px;padding:7px 16px;font-weight:600;font-size:.95rem}
+.protein-list{font-size:1.15rem;font-weight:600;line-height:1.8;margin:14px 0 6px}
+.protein-up{color:var(--muted)}.protein-up strong{color:var(--coal)}

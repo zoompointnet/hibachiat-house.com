@@ -13,15 +13,18 @@ TEL_DISPLAY = '(470) 370-8241'
 EMAIL = 'Hibachiathouse@gmail.com'
 ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
 STATE = 'Georgia'
-CSSV = 7                                         # bump after CSS/JS edits (assets are cached as immutable)
+CSSV = 8                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
 TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
 
 # Client menu (supplied 2026-12-07). Prices in USD.
 PRICE_ADULT, PRICE_KID, EVENT_MIN = 45, 25, 450
-BASE_PROTEINS = ['Chicken', 'Tofu', 'Vegetable']
-UPGRADES = [('Steak', 5), ('Shrimp', 5), ('Salmon', 5), ('Scallop', 5), ('Filet', 15), ('Lobster', 18)]
+# client 2026-12-16: 2 proteins per adult and per child, chosen from BASE_PROTEINS; only filet and lobster cost extra
+BASE_PROTEINS = ['Chicken', 'Steak', 'Shrimp', 'Scallop', 'Salmon', 'Tofu']
+UPGRADES = [('Filet Mignon', 8), ('Lobster Tail', 15)]
+PROTEIN_LIST = ', '.join(p.lower() for p in BASE_PROTEINS[:-1]) + ' or ' + BASE_PROTEINS[-1].lower()
+UPGRADE_LIST = ' and '.join(f'{n.lower()} +${p}' for n, p in UPGRADES)
 APPETIZERS = [('Gyoza (8 pcs)', 10), ('Edamame', 8), ('Noodle', 5)]
 PRICE_LINE = f'${PRICE_ADULT} per adult · ${PRICE_KID} per kid · kids under 3 free · ${EVENT_MIN} event minimum'
 TRAVEL_FEE, TRAVEL_MILES, TRAVEL_PER_MILE = 50, 50, 1   # client 2026-12-08: $50 covers up to 50 miles, then $1 per extra mile
@@ -90,7 +93,7 @@ def video_schema(name, title, desc, secs):
 FAQ = [
  ('How does hibachi at home work?', f'A private hibachi chef comes to your home or venue anywhere we serve in {STATE}, sets up a propane teppanyaki grill outdoors or indoors, and cooks fried rice, vegetables and your chosen proteins right in front of your guests, with the tricks and showmanship you know from a hibachi restaurant. When the party is over, the chef packs up the grill.'),
  ('Which areas in Georgia do you serve?', 'We serve Metro Atlanta and many cities across Georgia, including Marietta, Alpharetta, Roswell, Lawrenceville, Athens, Macon, Augusta, Savannah and Columbus. Choose your date on our online booking page, or email us your city, and we will confirm availability. The travel fee is ' + TRAVEL_LINE + '.'),
- ('How much does a hibachi party cost?', f'${PRICE_ADULT} per adult and ${PRICE_KID} per kid, and kids under 3 eat free. Each guest gets 2 proteins (chicken, tofu or vegetable), with upgrades such as steak, shrimp, salmon or scallop for +$5, filet for +$15 and lobster for +$18. There is a ${EVENT_MIN} minimum per event, and gratuity is not included.'),
+ ('How much does a hibachi party cost?', f'${PRICE_ADULT} per adult and ${PRICE_KID} per kid, and kids under 3 eat free. Each adult and each child gets 2 proteins, chosen from {PROTEIN_LIST}. Upgrade proteins: {UPGRADE_LIST}. There is a ${EVENT_MIN} minimum per event, and gratuity is not included.'),
  ('Do you charge sales tax or require a deposit?', f'There is no sales tax: you pay only the per-person price, any upgrades and the travel fee. There is also no deposit for parties of {DEPOSIT_OVER} guests or fewer. Parties of more than {DEPOSIT_OVER} guests require a deposit to reserve the date; contact us for details.'),
  ('Is gratuity included?', 'No. Gratuity is not included in the price, so please plan to tip your chef separately.'),
  ('How do I pay?', 'We accept cash only. Please have cash ready for the party total, the travel fee and gratuity on the day of your event.'),
@@ -254,7 +257,7 @@ home_body = f'''
 
 <section class="alt"><div class="wrap"><div class="grid g2" style="align-items:center">
 <div><h2>What’s on the grill</h2><p>Every guest gets a classic hibachi dinner cooked fresh on the teppan grill, with 2 proteins per person. Share your choices when you book.</p>
-<ul class="checks"><li>2 proteins per person: chicken, tofu or vegetable</li><li>Upgrade to steak, shrimp, salmon or scallop for +$5</li><li>Premium filet +$15 and lobster +$18</li><li>Appetizers: gyoza, edamame and noodles</li></ul>
+<ul class="checks"><li>2 proteins per adult and per child: {PROTEIN_LIST}</li><li>Upgrade proteins: {' · '.join(f'{n} +${p}' for n, p in UPGRADES)}</li><li>Appetizers: gyoza, edamame and noodles</li></ul>
 <p style="margin-top:20px"><a class="btn ghost" href="/menu/" data-cta="home-menu">See the Menu</a></p></div>
 <div class="notice"><h3>Simple, per-person pricing</h3><ul class="price-mini"><li><strong>${PRICE_ADULT}</strong> per adult</li><li><strong>${PRICE_KID}</strong> per kid</li><li><strong>Free</strong> for kids under 3</li></ul><p class="microcopy" style="margin:10px 0 0">${EVENT_MIN} minimum per event · No sales tax · No deposit up to {DEPOSIT_OVER} guests<br>{PAYMENT} · Gratuity not included<br>Travel fee: ${TRAVEL_FEE} up to {TRAVEL_MILES} miles, then ${TRAVEL_PER_MILE} per extra mile</p><p style="margin:14px 0 0">{btn('Book Online', cta='pricing-book', cls='sm')} <a href="/menu/" data-cta="pricing-menu">Full menu</a></p></div>
 </div></div></section>
@@ -282,6 +285,11 @@ menu_body = f'''{page_head('Hibachi at Home Menu & Prices', f'Outdoor and indoor
 </div>
 <div class="notice" style="margin-top:22px"><h3>Good to know</h3><ul class="checks"><li><strong>${EVENT_MIN} minimum</strong> per event</li><li><strong>No sales tax</strong>: the prices you see are what you pay (plus travel fee and gratuity)</li><li><strong>No deposit</strong> for parties of {DEPOSIT_OVER} guests or fewer; parties of more than {DEPOSIT_OVER} guests require a deposit</li><li><strong>Cash only</strong>: please have cash ready on the day of your party</li><li>Gratuity is <strong>not included</strong></li><li><strong>Travel fee:</strong> ${TRAVEL_FEE} for up to {TRAVEL_MILES} miles, plus ${TRAVEL_PER_MILE} per mile beyond {TRAVEL_MILES} miles</li><li>Outdoor and indoor hibachi available</li></ul></div>
 
+<h2 style="margin-top:44px">Protein choices</h2>
+<p><span class="pill">2 per adult · 2 per child</span></p>
+<p class="protein-list">{' · '.join(BASE_PROTEINS)}</p>
+<p class="protein-up">Upgrade proteins: {' · '.join(f'<strong>{e(n)} +${p}</strong>' for n, p in UPGRADES)}</p>
+
 <h2 style="margin-top:44px">Appetizers &amp; add-ons</h2>
 <ul class="price-list">{app_html}</ul>
 
@@ -295,8 +303,10 @@ MENU_SCHEMA = {'@context': 'https://schema.org', '@type': 'Menu', 'name': f'{BRA
     {'@type': 'MenuItem', 'name': 'Adult hibachi dinner (2 proteins)', 'offers': {'@type': 'Offer', 'price': PRICE_ADULT, 'priceCurrency': 'USD'}},
     {'@type': 'MenuItem', 'name': 'Kid hibachi dinner (2 proteins)', 'offers': {'@type': 'Offer', 'price': PRICE_KID, 'priceCurrency': 'USD'}},
     {'@type': 'MenuItem', 'name': 'Kids under 3', 'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}}]},
+  {'@type': 'MenuSection', 'name': 'Protein choices (2 per adult, 2 per child)', 'hasMenuItem': [{'@type': 'MenuItem', 'name': n, 'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}} for n in BASE_PROTEINS]},
+  {'@type': 'MenuSection', 'name': 'Upgrade proteins', 'hasMenuItem': [{'@type': 'MenuItem', 'name': n + ' upgrade', 'offers': {'@type': 'Offer', 'price': p, 'priceCurrency': 'USD'}} for n, p in UPGRADES]},
   {'@type': 'MenuSection', 'name': 'Appetizers', 'hasMenuItem': [{'@type': 'MenuItem', 'name': n, 'offers': {'@type': 'Offer', 'price': p, 'priceCurrency': 'USD'}} for n, p in APPETIZERS]}]}
-pages['/menu/'] = (f'Hibachi at Home Menu & Prices: ${PRICE_ADULT} Adults | {BRAND}', f'Hibachi at home menu in Georgia: adults ${PRICE_ADULT}, kids ${PRICE_KID}, under 3 free, ${EVENT_MIN} minimum. 2 proteins per person, upgrades from +$5. No sales tax. Cash only.', menu_body, [MENU_SCHEMA], '/menu/')
+pages['/menu/'] = (f'Hibachi at Home Menu & Prices: ${PRICE_ADULT} Adults | {BRAND}', f'Hibachi at home menu in Georgia: adults ${PRICE_ADULT}, kids ${PRICE_KID}, under 3 free, ${EVENT_MIN} minimum. 2 proteins each incl. steak, shrimp, scallop & salmon. No sales tax.', menu_body, [MENU_SCHEMA], '/menu/')
 
 # ---------- GALLERY ----------
 vid_cards = ''.join(f'''<figure class="vcard"><video controls playsinline preload="none" poster="/assets/video/{n}-poster.webp" aria-label="{e(t)} video"><source src="/assets/video/{n}.mp4" type="video/mp4"></video><figcaption><strong>{e(t)}</strong>{e(d)}</figcaption></figure>''' for n, t, d, sec in VIDEOS)
@@ -424,7 +434,7 @@ open(os.path.join(ROOT, 'llms.txt'), 'w').write(f"""# {BRAND}
 ## Pages
 - Pricing: {PRICE_LINE}; no sales tax; no deposit for {DEPOSIT_OVER} guests or fewer (deposit required over {DEPOSIT_OVER} guests); gratuity not included; cash only; outdoor and indoor hibachi
 - Travel fee: {TRAVEL_LINE}
-- [Menu]({BASE}/menu/): 2 proteins per person (chicken, tofu or vegetable); upgrades {', '.join(n + ' +$' + str(p) for n, p in UPGRADES)}; appetizers {', '.join(n + ' $' + str(p) for n, p in APPETIZERS)}
+- [Menu]({BASE}/menu/): 2 proteins per adult and per child, chosen from {PROTEIN_LIST}; upgrade proteins {', '.join(n + ' +$' + str(p) for n, p in UPGRADES)}; appetizers {', '.join(n + ' $' + str(p) for n, p in APPETIZERS)}
 - [Gallery]({BASE}/gallery/): party videos (onion volcano, fried rice, food toss) and photos
 - [How it works]({BASE}/how-it-works/): what the chef brings and what the host provides
 - [Service areas]({BASE}/service-areas/): Metro Atlanta, North, Central, East, Coastal and South Georgia
