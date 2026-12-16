@@ -1,6 +1,45 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
+<!-- Save gclid to cookie -->
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var gclid = params.get('gclid');
+  if (gclid) {
+    var d = new Date();
+    d.setTime(d.getTime() + (90 * 24 * 60 * 60 * 1000));
+    document.cookie = 'gclid=' + gclid + ';expires=' + d.toUTCString() + ';path=/;domain=.hibachiat-house.com';
+  }
+})();
+</script>
+
+<!-- Google Ads Conversion Tracking — Hibachi At House -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18620811278"></script>
+<script>
+  var CONV = {
+    aw:     'AW-18620811278',
+    acuity: 'AW-18620811278/Ws9iCJLh3ssdEI6QjK9F',   // HAH - Acuity Booking
+    phone:  'AW-18620811278/vlBVCK_j3ssdEI6QjK9F'    // HAH - Website Phone Click (tel)
+  };
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', CONV.aw);
+
+  function fireConv(s) { if (s) gtag('event', 'conversion', {'send_to': s}); }
+
+  window.addEventListener('message', function(e) {
+    try {
+      var d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+      if (d.event === 'AcuityEvent') fireConv(CONV.acuity);
+    } catch(err) {}
+  }, false);
+
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('a[href^="tel:"]')) fireConv(CONV.phone);
+  });
+</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -95,4 +134,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </div><div class="copy">© 2026 Hibachi at House. All rights reserved. · Web Design and Marketing by <a href="https://zoompoint.net" rel="noopener">ZOOMPOINT</a></div></div></footer>
 <div class="mbar"><a class="call" href="tel:+14703708241" data-cta="mbar-call">Call</a><a class="book" href="/book/" data-cta="mbar-book">Book Your Date</a><a class="text" href="sms:+14703708241" data-cta="mbar-text">Text</a></div>
 <script src="/assets/js/main.js?v=7" defer></script>
+<script>
+  window.addEventListener('message', function(e) {
+    try {
+      var data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+      if (data && data.type === 'acuityRedirect' && data.url) {
+        window.location.href = data.url;
+      }
+    } catch(err) {}
+  });
+</script>
 </body></html>

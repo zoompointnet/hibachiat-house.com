@@ -135,24 +135,29 @@ def hero_video():
 
 LOGO_V = '?v=' + hashlib.md5(open(os.path.join(ROOT, 'assets/img/logo-160.webp'), 'rb').read()).hexdigest()[:8]
 
-def layout(path, title, desc, body, extra_schema=(), current=None, noindex=False):
+# Google Ads conversion tracking (Block A = head, Block B = before </body>). Not on /thank-you/.
+TRACK_HEAD = '<!-- Save gclid to cookie -->\n<script>\n(function() {\n  var params = new URLSearchParams(window.location.search);\n  var gclid = params.get(\'gclid\');\n  if (gclid) {\n    var d = new Date();\n    d.setTime(d.getTime() + (90 * 24 * 60 * 60 * 1000));\n    document.cookie = \'gclid=\' + gclid + \';expires=\' + d.toUTCString() + \';path=/;domain=.hibachiat-house.com\';\n  }\n})();\n</script>\n\n<!-- Google Ads Conversion Tracking — Hibachi At House -->\n<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18620811278"></script>\n<script>\n  var CONV = {\n    aw:     \'AW-18620811278\',\n    acuity: \'AW-18620811278/Ws9iCJLh3ssdEI6QjK9F\',   // HAH - Acuity Booking\n    phone:  \'AW-18620811278/vlBVCK_j3ssdEI6QjK9F\'    // HAH - Website Phone Click (tel)\n  };\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag(\'js\', new Date());\n  gtag(\'config\', CONV.aw);\n\n  function fireConv(s) { if (s) gtag(\'event\', \'conversion\', {\'send_to\': s}); }\n\n  window.addEventListener(\'message\', function(e) {\n    try {\n      var d = typeof e.data === \'string\' ? JSON.parse(e.data) : e.data;\n      if (d.event === \'AcuityEvent\') fireConv(CONV.acuity);\n    } catch(err) {}\n  }, false);\n\n  document.addEventListener(\'click\', function(e) {\n    if (e.target.closest(\'a[href^="tel:"]\')) fireConv(CONV.phone);\n  });\n</script>\n'
+TRACK_BODY = "<script>\n  window.addEventListener('message', function(e) {\n    try {\n      var data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;\n      if (data && data.type === 'acuityRedirect' && data.url) {\n        window.location.href = data.url;\n      }\n    } catch(err) {}\n  });\n</script>\n"
+
+def layout(path, title, desc, body, extra_schema=(), current=None, noindex=False, tracking=True):
     url = BASE + path
     cur_attr = ' aria-current="page"'
     nav = ''.join(f'<a href="{h}"{cur_attr if h == current else ""}>{l}</a>' for h, l in NAV)
     crumbs = []
-    if path not in ('/', '/404.html'):
+    if path not in ('/', '/404.html', '/thank-you/'):
         crumbs = [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': BASE + '/'},
             {'@type': 'ListItem', 'position': 2, 'name': title.split(' | ')[0], 'item': url}]}]
     schemas = [BUSINESS] + list(extra_schema) + crumbs
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in schemas)
-    robots = '<meta name="robots" content="noindex">' if noindex else '<meta name="robots" content="index,follow,max-image-preview:large">'
+    track_head, track_body = (TRACK_HEAD, TRACK_BODY) if tracking else ('', '')
+    robots = ('<meta name="robots" content="noindex, nofollow">' if noindex == 'nofollow' else '<meta name="robots" content="noindex">') if noindex else '<meta name="robots" content="index,follow,max-image-preview:large">'
     tel_line = f'<a href="{TEL_HREF}" data-cta="footer-call">{TEL_DISPLAY}</a><br>'
     foot_links = ''.join(f'<li><a href="{h}">{l}</a></li>' for h, l in NAV)
     return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<!-- Google Tag Manager -->
+{track_head}<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':
 new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -192,7 +197,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </div><div class="copy">© 2026 {BRAND}. All rights reserved. · Web Design and Marketing by <a href="https://zoompoint.net" rel="noopener">ZOOMPOINT</a></div></div></footer>
 <div class="mbar"><a class="call" href="{TEL_HREF}" data-cta="mbar-call">Call</a><a class="book" href="/book/" data-cta="mbar-book">Book Your Date</a><a class="text" href="{SMS_HREF}" data-cta="mbar-text">Text</a></div>
 <script src="/assets/js/main.js?v={CSSV}" defer></script>
-</body></html>'''
+{track_body}</body></html>'''
 
 def page_head(h1, lead, crumb):
     return f'<section class="page-head"><div class="wrap"><div class="crumbs"><a href="/">Home</a> / {e(crumb)}</div><h1>{h1}</h1><p>{lead}</p></div></section>'
@@ -354,7 +359,7 @@ pages['/faq/'] = (f'Hibachi at Home FAQ: Cost, Travel Fee, Setup | {BRAND} Georg
 bk = f'''{page_head('Book Your Hibachi Party Online', f'Pick an available date and time and share your party details. Serving homes and venues across {STATE}.', 'Book Online')}
 <section><div class="wrap"><div class="grid g-book">
 <div class="acuity"><iframe src="{ACUITY}" title="Schedule your hibachi party" width="100%" height="800" frameborder="0" allow="payment"></iframe>
-<p class="microcopy">Booking page not loading? <a href="{ACUITY.replace('&ref=embedded_csp', '')}" target="_blank" rel="noopener" data-cta="acuity-newtab">Open it in a new tab</a>.</p></div>
+</div>
 <div><div class="card"><h3>How booking works</h3><ul class="checks"><li>Choose an available date and time.</li><li>Add your address, guest count and preferences.</li><li>Get your confirmation by email.</li></ul></div>
 <div class="card" style="margin-top:18px"><h3>Questions first?</h3><p>Email <a href="mailto:{EMAIL}" data-cta="book-email">{EMAIL}</a><br>Call or text <a href="{TEL_HREF}" data-cta="book-call">{TEL_DISPLAY}</a></p><p class="microcopy">We serve {STATE} only.</p></div></div>
 </div></div></section>
@@ -365,6 +370,22 @@ for path, (title, desc, body, schema, cur) in pages.items():
     out = os.path.join(ROOT, path.strip('/'), 'index.html') if path != '/' else os.path.join(ROOT, 'index.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(layout(path, title, desc, body, schema, cur))
+
+# ---------- THANK YOU (Acuity redirect target; noindex, no Google Ads code, not in sitemap) ----------
+ty = f'''<section class="page-head"><div class="wrap"><h1>Thank you, your hibachi party is booked!</h1><p class="lead">We got your booking. Here is what happens next.</p></div></section>
+<section><div class="wrap"><div class="center"><h2>What happens next</h2></div>
+<div class="grid g4 steps" style="margin-top:22px">
+<div class="step"><h3>Check your email</h3><p>Your booking confirmation is on its way. Look in your spam folder if you don't see it in a few minutes.</p></div>
+<div class="step"><h3>We confirm the details</h3><p>We may call or text you from {TEL_DISPLAY} to go over your address, guest count and proteins.</p></div>
+<div class="step"><h3>Get ready</h3><p>Set out tables, chairs, plates, utensils and drinks, plus a flat spot for the grill. Have cash ready ({PAYMENT.lower()}) for the total, travel fee and gratuity.</p></div>
+<div class="step"><h3>Enjoy the show</h3><p>Your chef arrives, sets up the grill and cooks a live hibachi dinner for your whole party.</p></div>
+</div>
+<div class="notice" style="margin-top:30px;text-align:center"><h3>Questions or changes?</h3><p>Call or text <a href="{TEL_HREF}" data-cta="thanks-call">{TEL_DISPLAY}</a> or email <a href="mailto:{EMAIL}" data-cta="thanks-email">{EMAIL}</a>.</p>
+<p style="margin-top:14px">{call()} &nbsp; <a class="btn ghost" href="/menu/" data-cta="thanks-menu">See the Menu</a></p></div>
+</div></section>'''
+os.makedirs(os.path.join(ROOT, 'thank-you'), exist_ok=True)
+open(os.path.join(ROOT, 'thank-you', 'index.html'), 'w', encoding='utf-8').write(
+    layout('/thank-you/', f'Thank You for Booking | {BRAND}', 'Your hibachi party booking is confirmed. Here is what happens next.', ty, noindex='nofollow', tracking=False))
 
 nf = f'<section class="page-head"><div class="wrap"><h1>Page not found</h1><p>Sorry, we can’t find that page.</p><p style="margin-top:20px">{btn("Book Now")} <a class="btn ghost lg" href="/" style="color:#fff!important;border-color:#fff">Back to home</a></p></div></section>'
 open(os.path.join(ROOT, '404.html'), 'w', encoding='utf-8').write(layout('/404.html', f'Page not found | {BRAND}', 'Page not found.', nf, noindex=True))
