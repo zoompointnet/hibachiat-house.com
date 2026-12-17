@@ -197,7 +197,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <p><a href="/book/" data-cta="footer-book">Book your party online →</a></p></div>
 <div><h4>Contact</h4><p>{tel_line}<a href="mailto:{EMAIL}">{EMAIL}</a></p><p>Serving {STATE} only<br><a href="/service-areas/">See service areas</a></p></div>
 <div><h4>Explore</h4><ul>{foot_links}<li><a href="/book/">Book Online</a></li></ul></div>
-</div><div class="copy">© 2026 {BRAND}. All rights reserved. · Web Design and Marketing by <a href="https://zoompoint.net" rel="noopener">ZOOMPOINT</a></div></div></footer>
+</div><div class="copy">© 2026 {BRAND}. All rights reserved.</div></div></footer>
 <div class="mbar"><a class="call" href="{TEL_HREF}" data-cta="mbar-call">Call</a><a class="book" href="/book/" data-cta="mbar-book">Book Your Date</a><a class="text" href="{SMS_HREF}" data-cta="mbar-text">Text</a></div>
 <script src="/assets/js/main.js?v={CSSV}" defer></script>
 {track_body}</body></html>'''
