@@ -2,7 +2,7 @@
 
 Everything marked TODO is a placeholder until the client confirms it. Change it here once and rebuild.
 """
-import hashlib
+import hashlib, re
 import json, os, html
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -368,10 +368,15 @@ bk = f'''{page_head('Book Your Hibachi Party Online', f'Pick an available date a
 <script src="https://embed.acuityscheduling.com/js/embed.js" defer></script>'''
 pages['/book/'] = (f'Book a Hibachi Chef at Home: ${PRICE_ADULT}/Adult | Georgia | {BRAND}', f'Book your hibachi chef at home in Georgia online. Adults ${PRICE_ADULT}, kids ${PRICE_KID}, ${EVENT_MIN} minimum, no tax, no deposit up to {DEPOSIT_OVER} guests. Pick your date online in minutes.', bk, [], '/book/')
 
+CHANGED, PAGE_HTML = {}, {}
 for path, (title, desc, body, schema, cur) in pages.items():
     out = os.path.join(ROOT, path.strip('/'), 'index.html') if path != '/' else os.path.join(ROOT, 'index.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, 'w', encoding='utf-8').write(layout(path, title, desc, body, schema, cur))
+    new_html = layout(path, title, desc, body, schema, cur)
+    old_html = open(out, encoding='utf-8').read() if os.path.exists(out) else ''
+    CHANGED[path] = (new_html != old_html)
+    PAGE_HTML[path] = new_html
+    open(out, 'w', encoding='utf-8').write(new_html)
 
 # ---------- THANK YOU (Acuity redirect target; noindex, no Google Ads code, not in sitemap) ----------
 ty = f'''<section class="page-head"><div class="wrap"><h1>Thank you, your hibachi party is booked!</h1><p class="lead">We got your booking. Here is what happens next.</p></div></section>
@@ -415,11 +420,44 @@ og.paste(lg, (870, 300), lg)
 og.save(os.path.join(img_dir, 'og.jpg'), quality=85)
 
 # ---------- sitemap, robots, headers, llms ----------
-urls = list(pages.keys())
-open(os.path.join(ROOT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{BASE}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+# sitemap: lastmod only moves when a page's HTML actually changes; image + video entries for Google
+import datetime
+from xml.sax.saxutils import escape as xesc
+sm_path = os.path.join(ROOT, 'sitemap.xml')
+prev = dict(re.findall(r'<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>', open(sm_path).read())) if os.path.exists(sm_path) else {}
+today = datetime.date.today().isoformat()
+vid_by_name = {v[0]: v for v in VIDEOS}
+sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">']
+for u in pages:
+    loc = BASE + u
+    if CHANGED.get(u):
+        lm = today
+    elif prev.get(loc):
+        lm = prev[loc]
+    else:  # first run: last git commit that touched the page
+        f = os.path.join(ROOT, u.strip('/'), 'index.html') if u != '/' else os.path.join(ROOT, 'index.html')
+        lm = os.popen(f'git -C "{ROOT}" log -1 --format=%cs -- "{f}"').read().strip() or today
+    sm.append(f'<url><loc>{loc}</loc><lastmod>{lm}</lastmod>')
+    h = PAGE_HTML[u]
+    seen = []
+    for src in re.findall(r'<img [^>]*?src="(/assets/img/[^"?]+)', h):
+        if src not in seen and 'logo' not in src:
+            seen.append(src); sm.append(f'  <image:image><image:loc>{BASE}{src}</image:loc></image:image>')
+    vseen = []
+    for name in re.findall(r'/assets/video/([a-z0-9-]+)\.mp4', h):
+        if name in vid_by_name and name not in vseen:
+            vseen.append(name); n, t, d, secs = vid_by_name[name]
+            sm.append(f'  <video:video><video:thumbnail_loc>{BASE}/assets/video/{n}-poster.webp</video:thumbnail_loc>'
+                      f'<video:title>{xesc(t + " | " + BRAND + " hibachi at home")}</video:title><video:description>{xesc(d)}</video:description>'
+                      f'<video:content_loc>{BASE}/assets/video/{n}.mp4</video:content_loc><video:duration>{secs}</video:duration>'
+                      f'<video:publication_date>{VIDEO_DATE}</video:publication_date><video:family_friendly>yes</video:family_friendly></video:video>')
+    sm.append('</url>')
+sm.append('</urlset>')
+open(sm_path, 'w').write('\n'.join(sm) + '\n')
 open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n')
 open(os.path.join(ROOT, '_redirects'), 'w').write('/quote /book/ 301\n/contact /book/ 301\n/contact-us /book/ 301\n/areas /service-areas/ 301\n')
-open(os.path.join(ROOT, '_headers'), 'w').write('/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n')
+open(os.path.join(ROOT, '_headers'), 'w').write('/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n')
 all_cities = ', '.join(c for cs in CITIES.values() for c in cs)
 open(os.path.join(ROOT, 'llms.txt'), 'w').write(f"""# {BRAND}
 

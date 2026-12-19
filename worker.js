@@ -1,10 +1,22 @@
-// Runs only for /assets/video/* (see run_worker_first in wrangler.jsonc).
-// Workers static assets ignore HTTP Range requests, but iOS Safari needs
-// 206 Partial Content to play MP4 video, so we slice the asset here.
+// Runs first for every request (run_worker_first: true in wrangler.jsonc).
+// 1) SEO: www and *.workers.dev 301-redirect to the one canonical host.
+// 2) Videos: Workers static assets ignore HTTP Range requests, but iOS Safari
+//    needs 206 Partial Content to play MP4, so we slice /assets/video/* here.
+// Everything else is served straight from static assets.
+const CANONICAL_HOST = 'hibachiat-house.com';
 const VIDEO_CACHE = 'public, max-age=31536000, immutable';
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.hostname !== CANONICAL_HOST && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
+      url.hostname = CANONICAL_HOST;
+      url.protocol = 'https:';
+      url.port = '';
+      return Response.redirect(url.toString(), 301);
+    }
+    if (!url.pathname.startsWith('/assets/video/')) return env.ASSETS.fetch(request);
+
     const res = await env.ASSETS.fetch(request);
     if (res.status !== 200) return res;
 
