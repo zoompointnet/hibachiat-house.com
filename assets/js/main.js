@@ -64,7 +64,11 @@
     var NAMES={1:'Step 1 of 3 · Guests & extras',2:'Step 2 of 3 · Your details',3:'Step 3 of 3 · Pick your date'};
     var money=function(n){return '$'+n.toLocaleString('en-US')};
     var q=function(k){var el=$('.qx-in[data-key="'+k+'"]');return Math.max(0,parseInt(el&&el.value,10)||0)};
-    var step=1,last=null;
+    var step=1,last=null,sent=null,contact=null;
+    var editwrap=$('[data-q-editwrap]'),editor=$('[data-q-editor]'),edittg=$('[data-q-edittg]'),upd=$('[data-q-upd]');
+    var quoteText=function(r){return 'Quote '+money(r.total)+': '+r.adults+' adults, '+r.kids+' kids (3-12), '+r.under3+' under 3'+(r.extras.length?'; '+r.extras.join(', '):'')};
+    var doneText=function(r){return '<b>'+money(r.total)+'</b> estimate · '+r.adults+' adults'+(r.kids?', '+r.kids+' kids':'')+(r.under3?', '+r.under3+' under 3':'')+(r.extras.length?' · '+r.extras.join(', '):'')+(contact?' · '+contact.firstName:'')};
+    var setEdit=function(open){editor.hidden=!open;edittg.setAttribute('aria-expanded',open);edittg.textContent=open?'✕ Close editor':'✎ Edit guests & extras'};
     var calc=function(){
       var a=q('adults'),k=q('kids'),u=q('under3'),food=a*C.adult+k*C.kid,lines=[],extras=[],add=0;
       if(a)lines.push([a+' adult'+(a>1?'s':'')+' × $'+C.adult,money(a*C.adult)]);
@@ -83,6 +87,8 @@
       $('[data-q-bartotal]').textContent=money(r.total);
       $('[data-q-pp]').textContent=r.pp?'About '+money(r.pp)+' per paying guest':'';
       $('[data-q-deposit]').hidden=!(r.guests>C.depositOver);
+      qb.querySelectorAll('[data-mv]').forEach(function(o){o.textContent=q(o.dataset.mv)});
+      if(step===3){$('[data-q-done]').innerHTML=doneText(r);upd.hidden=!sent||quoteText(r)===sent}
       return r;
     };
     var save=function(extra){try{var d=JSON.parse(localStorage.getItem(LS)||'{}');qb.querySelectorAll('.qx-in').forEach(function(el){d[el.dataset.key]=el.value});if(extra)Object.assign(d,extra);localStorage.setItem(LS,JSON.stringify(d))}catch(e){}};
@@ -93,8 +99,12 @@
       qb.querySelectorAll('.qx-prog span').forEach(function(sp,i){sp.className=i<n?'on':''});
       $('[data-q-stepname]').textContent=NAMES[n];
       backBtn.hidden=n!==2;
+      editwrap.hidden=n===1;
+      if(n===2){$('[data-q-slot2]').appendChild(editwrap);setEdit(window.innerWidth>900)}
+      if(n===3){$('[data-q-slot3]').appendChild(editwrap);setEdit(false)}
       nextBtn.hidden=n===3;
       nextBtn.textContent=n===1?'Continue: your details →':'See available dates →';
+      if(n===3)render();
       if(!noScroll)qb.scrollIntoView({behavior:'smooth',block:'start'});
     };
     var showCal=function(url,note){
@@ -111,6 +121,8 @@
       Array.prototype.forEach.call(form.elements,function(el){if(el.name&&saved['c_'+el.name])el.value=saved['c_'+el.name]});
     }catch(e){}
     qb.addEventListener('click',function(e){
+      var m=e.target.closest('[data-m]');
+      if(m){var mi=$('.qx-in[data-key="'+m.dataset.m+'"]');if(mi){var mmx=parseInt(mi.max,10)||200;mi.value=Math.min(mmx,Math.max(0,(parseInt(mi.value,10)||0)+Number(m.dataset.step)));render();save()}return}
       var b=e.target.closest('.qx-btn');if(!b)return;
       var i=b.parentElement.querySelector('.qx-in'),mx=parseInt(i.max,10)||200;
       i.value=Math.min(mx,Math.max(0,(parseInt(i.value,10)||0)+Number(b.dataset.step)));
@@ -124,20 +136,27 @@
         el.classList.toggle('bad',bad);if(bad)ok=false});
       $('[data-q-err]').hidden=ok;
       if(!ok){var b=form.querySelector('.bad');if(b)b.focus();return}
-      var r=render(),gm=document.cookie.match(/(?:^|; )gclid=([^;]+)/);
-      var quoteTxt='Quote '+money(r.total)+': '+r.adults+' adults, '+r.kids+' kids (3-12), '+r.under3+' under 3'+(r.extras.length?'; '+r.extras.join(', '):'');
       var c={};Object.keys(v).forEach(function(k){c['c_'+k]=v[k]});save(c);
-      var lead=Object.assign({},v,{adults:r.adults,kids:r.kids,under3:r.under3,extras:r.extras,total:r.total,quote:quoteTxt,page:location.href,gclid:gm?decodeURIComponent(gm[1]):''});
-      try{fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lead),keepalive:true}).catch(function(){})}catch(err){}
+      contact=v;
+      var r=sendQuote(false);
       track('quote_submitted',{value:r.total,currency:'USD',guests:r.guests});
+      go(3,true);
+      showCal(calUrl(r),'Thanks, '+v.firstName+'! Your details are already filled in. Choose a time, add your email and confirm.');
+    };
+    var sendQuote=function(isUpdate){
+      var r=render(),v=contact,gm=document.cookie.match(/(?:^|; )gclid=([^;]+)/);
+      sent=quoteText(r);
+      var lead=Object.assign({},v,{adults:r.adults,kids:r.kids,under3:r.under3,extras:r.extras,total:r.total,quote:(isUpdate?'UPDATED ':'')+sent,page:location.href,gclid:gm?decodeURIComponent(gm[1]):''});
+      try{fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lead),keepalive:true}).catch(function(){})}catch(err){}
+      return r;
+    };
+    var calUrl=function(r){
+      var v=contact,quoteTxt=quoteText(r);
       var F=C.fields,P=[['firstName',v.firstName],['lastName',v.lastName],['phone',v.phone],['email',v.email],
         ['field:'+F.address,v.address],['field:'+F.adults,String(r.adults)],
         ['field:'+F.kids,r.kids+(r.under3?' (plus '+r.under3+' under 3, free)':'')],
         ['field:'+F.event,(v.event?v.event+' | ':'')+quoteTxt],['field:'+F.allergies,v.allergies||'']];
-      $('[data-q-done]').innerHTML='<b>'+money(r.total)+'</b> estimate · '+r.adults+' adults'+(r.kids?', '+r.kids+' kids':'')+(r.under3?', '+r.under3+' under 3':'')+(r.extras.length?' · '+r.extras.join(', '):'')+' · '+v.firstName;
-      go(3,true);
-      showCal(C.acuity+P.filter(function(x){return x[1]}).map(function(x){return '&'+x[0]+'='+encodeURIComponent(x[1])}).join(''),
-        'Thanks, '+v.firstName+'! Your details are already filled in. Choose a time, add your email and confirm.');
+      return C.acuity+P.filter(function(x){return x[1]}).map(function(x){return '&'+x[0]+'='+encodeURIComponent(x[1])}).join('');
     };
     nextBtn.addEventListener('click',function(){
       if(step===1){
@@ -149,7 +168,14 @@
     });
     form.addEventListener('submit',function(e){e.preventDefault();submit()});
     backBtn.addEventListener('click',function(){go(1)});
-    $('[data-q-edit]').addEventListener('click',function(){go(1)});
+    $('[data-q-edit]').addEventListener('click',function(){setEdit(editor.hidden)});
+    edittg.addEventListener('click',function(){setEdit(editor.hidden)});
+    $('[data-q-update]').addEventListener('click',function(){
+      if(!contact)return;
+      var r=sendQuote(true);upd.hidden=true;setEdit(false);
+      track('quote_updated',{value:r.total,currency:'USD',guests:r.guests});
+      showCal(calUrl(r),'Updated! Your new numbers are filled in. Choose a time, add your email and confirm.');
+    });
     var sk=document.querySelector('[data-q-skip]');
     if(sk)sk.addEventListener('click',function(){track('quote_skip',{});showCal(C.acuity,'Pick an available date and time, then fill in your party details.')});
     render();go(1,true);

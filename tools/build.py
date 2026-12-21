@@ -13,7 +13,7 @@ TEL_DISPLAY = '(470) 370-8241'
 EMAIL = 'Hibachiathouse@gmail.com'
 ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
 STATE = 'Georgia'
-CSSV = 10                                         # bump after CSS/JS edits (assets are cached as immutable)
+CSSV = 11                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
 TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
@@ -370,6 +370,12 @@ def stepper(key, name, sub, val=0, mx=200, icon=''):
             f'<button type="button" class="qx-btn" data-step="-1" aria-label="Fewer: {name}">−</button>'
             f'<input type="number" class="qx-in" data-key="{key}" value="{val}" min="0" max="{mx}" inputmode="numeric" aria-label="{name}">'
             f'<button type="button" class="qx-btn" data-step="1" aria-label="More: {name}">+</button></div></div>')
+def mini(key, name):
+    return (f'<div class="qx-mrow"><span>{name}</span><div class="qx-mstep"><button type="button" data-m="{key}" data-step="-1" aria-label="Fewer: {name}">−</button>'
+            f'<output data-mv="{key}">0</output><button type="button" data-m="{key}" data-step="1" aria-label="More: {name}">+</button></div></div>')
+MINI_ITEMS = [('adults', 'Adults'), ('kids', 'Kids (3–12)'), ('under3', 'Under 3')] + [(n.split()[0].lower(), n) for n, _ in UPGRADES] + [(n.split()[0].lower(), n) for n, _ in APPETIZERS]
+QX_EDIT = ('<div class="qx-editwrap" data-q-editwrap hidden><button type="button" class="qx-edit-tg" data-q-edittg aria-expanded="false">✎ Edit guests &amp; extras</button>'
+           '<div class="qx-edit" data-q-editor hidden>' + ''.join(mini(k, n) for k, n in MINI_ITEMS) + '</div></div>')
 EVENT_TYPES = ['Birthday', 'Family gathering', 'Graduation', 'Anniversary', 'Holiday party', 'Corporate event', 'Wedding / engagement', 'Other']
 UP_ICONS = {'filet': '🥩', 'lobster': '🦞', 'gyoza': '🥟', 'edamame': '🌱', 'noodle': '🍜'}
 bk = f'''{page_head('Get Your Instant Quote & Book Online', f'See your price in seconds, then pick your date. You only type your details once. Serving all of {STATE}.', 'Book Online')}
@@ -417,11 +423,16 @@ bk = f'''{page_head('Get Your Instant Quote & Book Online', f'See your price in 
    <div class="qx-total" data-q-total>$550</div>
    <p class="qx-pp" data-q-pp></p>
    <ul class="qx-lines" data-q-lines></ul>
+   <div data-q-slot2>{QX_EDIT}</div>
    <p class="qx-dep" data-q-deposit hidden>Parties over {DEPOSIT_OVER} guests need a deposit. We will confirm the amount with you.</p>
    <p class="qx-fine">Includes the ${TRAVEL_FEE} travel fee (up to {TRAVEL_MILES} miles; +${TRAVEL_PER_MILE}/mile beyond). No sales tax. Gratuity not included. {PAYMENT}.</p>
   </aside>
  </div>
- <div class="qx-done" hidden><span data-q-done></span><button type="button" class="qx-link" data-q-edit>Edit quote</button></div>
+ <div class="qx-done" hidden>
+  <div class="qx-done-row"><span data-q-done></span><button type="button" class="qx-link" data-q-edit>Edit quote</button></div>
+  <div data-q-slot3></div>
+  <div class="qx-upd" data-q-upd hidden><span>Your quote changed. Send the new numbers to the booking form?</span><button type="button" class="btn sm" data-q-update>Update booking details</button></div>
+ </div>
  <footer class="qx-bar">
   <div class="qx-prog"><span class="on"></span><span></span><span></span><em data-q-stepname>Step 1 of 3 · Guests</em></div>
   <div class="qx-bar-r"><span class="qx-bar-total" data-q-bartotal></span>
