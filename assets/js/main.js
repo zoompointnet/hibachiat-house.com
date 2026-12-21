@@ -68,7 +68,7 @@
     var editwrap=$('[data-q-editwrap]'),editor=$('[data-q-editor]'),edittg=$('[data-q-edittg]'),upd=$('[data-q-upd]');
     var quoteText=function(r){return 'Quote '+money(r.total)+': '+r.adults+' adults, '+r.kids+' kids (3-12), '+r.under3+' under 3'+(r.extras.length?'; '+r.extras.join(', '):'')};
     var doneText=function(r){return '<b>'+money(r.total)+'</b> estimate · '+r.adults+' adults'+(r.kids?', '+r.kids+' kids':'')+(r.under3?', '+r.under3+' under 3':'')+(r.extras.length?' · '+r.extras.join(', '):'')+(contact?' · '+contact.firstName:'')};
-    var setEdit=function(open){editor.hidden=!open;edittg.setAttribute('aria-expanded',open);edittg.textContent=open?'✕ Close editor':'✎ Edit guests & extras'};
+    var editBtn=$('[data-q-edit]');var setEdit=function(open){editor.hidden=!open;edittg.setAttribute('aria-expanded',open);edittg.innerHTML=open?'<span aria-hidden="true">✕</span> Done editing':'<span aria-hidden="true">✎</span> Edit guests &amp; extras <em>Change</em>';if(editBtn){editBtn.setAttribute('aria-expanded',open);editBtn.innerHTML=open?'<span aria-hidden="true">✕</span> Done editing':'<span aria-hidden="true">✎</span> Edit quote'}};
     var calc=function(){
       var a=q('adults'),k=q('kids'),u=q('under3'),food=a*C.adult+k*C.kid,lines=[],extras=[],add=0;
       if(a)lines.push([a+' adult'+(a>1?'s':'')+' × $'+C.adult,money(a*C.adult)]);
@@ -103,7 +103,8 @@
       if(n===2){$('[data-q-slot2]').appendChild(editwrap);setEdit(window.innerWidth>900)}
       if(n===3){$('[data-q-slot3]').appendChild(editwrap);setEdit(false)}
       nextBtn.hidden=n===3;
-      nextBtn.textContent=n===1?'Continue: your details →':'See available dates →';
+      var narrow=window.innerWidth<560;
+      nextBtn.textContent=n===1?(narrow?'Continue →':'Continue: your details →'):(narrow?'See dates →':'See available dates →');
       if(n===3)render();
       if(!noScroll)qb.scrollIntoView({behavior:'smooth',block:'start'});
     };
