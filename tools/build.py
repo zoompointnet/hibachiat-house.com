@@ -13,7 +13,7 @@ TEL_DISPLAY = '(470) 370-8241'
 EMAIL = 'Hibachiathouse@gmail.com'
 ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
 STATE = 'Georgia'
-CSSV = 8                                         # bump after CSS/JS edits (assets are cached as immutable)
+CSSV = 9                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
 TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
@@ -358,11 +358,64 @@ fq = f'''{page_head('Hibachi at Home FAQ', 'Answers to the questions hosts ask m
 pages['/faq/'] = (f'Hibachi at Home FAQ: Cost, Travel Fee, Setup | {BRAND} Georgia', f'Hibachi at home FAQ: adults ${PRICE_ADULT}, kids ${PRICE_KID}, ${EVENT_MIN} minimum, no tax, no deposit up to {DEPOSIT_OVER} guests, cash only, travel ${TRAVEL_FEE} up to {TRAVEL_MILES} miles, indoor or outdoor.', fq, [faq_schema()], '/faq/')
 
 # ---------- BOOK (Acuity Scheduling embed) ----------
-bk = f'''{page_head('Book Your Hibachi Party Online', f'Pick an available date and time and share your party details. Serving homes and venues across {STATE}.', 'Book Online')}
-<section><div class="wrap"><div class="grid g-book">
-<div class="acuity"><iframe src="{ACUITY}" title="Schedule your hibachi party" width="100%" height="800" frameborder="0" allow="payment"></iframe>
+# Acuity intake-form field IDs (read from the live form 2026-12-20) for URL pre-fill
+ACUITY_FIELDS = {'address': 19546062, 'adults': 19546063, 'kids': 19546065, 'event': 19546066, 'allergies': 19546067}
+QUOTE_CFG = {'adult': PRICE_ADULT, 'kid': PRICE_KID, 'min': EVENT_MIN, 'travel': TRAVEL_FEE, 'travelMiles': TRAVEL_MILES,
+             'depositOver': DEPOSIT_OVER, 'acuity': ACUITY, 'fields': ACUITY_FIELDS,
+             'upgrades': [[n.split()[0].lower(), n, p] for n, p in UPGRADES],
+             'apps': [[n.split()[0].lower(), n, p] for n, p in APPETIZERS]}
+def stepper(key, name, price_txt, val=0, mx=200):
+    return (f'<div class="q-item"><span class="q-name">{name}<small>{price_txt}</small></span><div class="q-step">'
+            f'<button type="button" class="q-btn" data-step="-1" aria-label="Fewer {name}">−</button>'
+            f'<input type="number" class="q-in" data-key="{key}" value="{val}" min="0" max="{mx}" inputmode="numeric" aria-label="{name}">'
+            f'<button type="button" class="q-btn" data-step="1" aria-label="More {name}">+</button></div></div>')
+EVENT_TYPES = ['Birthday', 'Family gathering', 'Graduation', 'Anniversary', 'Holiday party', 'Corporate event', 'Wedding / engagement', 'Other']
+bk = f'''{page_head('Get Your Instant Quote & Book Online', f'See your party price in seconds, then pick your date. Your details carry straight into the booking calendar, so you only type them once. Serving homes and venues across {STATE}.', 'Book Online')}
+<section class="sec-q"><div class="wrap">
+<ol class="q-steps" aria-label="Booking steps"><li class="on" data-s="1">1. Instant quote</li><li data-s="2">2. Your details</li><li data-s="3">3. Pick your date</li></ol>
+<div class="quote-box" id="quote" data-quote='{html.escape(json.dumps(QUOTE_CFG), quote=True)}'>
+ <div class="q-panel" data-panel="1">
+  <div class="q-grid">
+   <div><div class="q-label">Guests</div>
+    {stepper('adults', 'Adults', f'${PRICE_ADULT} each', 10)}
+    {stepper('kids', 'Kids (3–12)', f'${PRICE_KID} each')}
+    {stepper('under3', 'Kids under 3', 'Free', 0, 50)}
+    <p class="microcopy">Every adult and kid gets 2 proteins: {PROTEIN_LIST}.</p></div>
+   <div><div class="q-label">Protein upgrades <small>(portions)</small></div>
+    {''.join(stepper(n.split()[0].lower(), n, f'+${p} each') for n, p in UPGRADES)}
+    <div class="q-label">Appetizers <small>(optional)</small></div>
+    {''.join(stepper(n.split()[0].lower(), n, f'${p} each', 0, 50) for n, p in APPETIZERS)}</div>
+  </div>
+  <div class="q-result" aria-live="polite">
+   <div class="q-lines" data-q-lines></div>
+   <div class="q-total"><span data-q-total>$550</span><small>estimated total</small></div>
+   <p class="q-fine">No sales tax · No deposit for {DEPOSIT_OVER} guests or fewer · Includes the ${TRAVEL_FEE} travel fee (up to {TRAVEL_MILES} miles; +${TRAVEL_PER_MILE}/mile beyond) · Gratuity not included · {PAYMENT}</p>
+   <p class="q-deposit" data-q-deposit hidden>Parties over {DEPOSIT_OVER} guests need a deposit. We will confirm the amount with you.</p>
+   <button type="button" class="btn" data-q-next>Continue: your details →</button>
+  </div>
+ </div>
+ <form class="q-panel q-form" data-panel="2" hidden novalidate>
+  <div class="q-summary" data-q-summary></div>
+  <div class="q-fields">
+   <label>First name*<input name="firstName" autocomplete="given-name" required></label>
+   <label>Last name*<input name="lastName" autocomplete="family-name" required></label>
+   <label>Mobile phone*<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+   <label>Email*<input name="email" type="email" autocomplete="email" required></label>
+   <label class="full">Party address (street, city, ZIP)*<input name="address" autocomplete="street-address" required placeholder="123 Main St, Marietta, GA 30060"></label>
+   <label>Occasion<select name="event"><option value="">Choose…</option>{''.join(f'<option>{e}</option>' for e in EVENT_TYPES)}</select></label>
+   <label>Food allergies<input name="allergies" placeholder="e.g. shellfish, none"></label>
+  </div>
+  <p class="q-err" data-q-err hidden>Please fill in the fields marked *.</p>
+  <div class="q-actions"><button type="button" class="q-back" data-q-back>← Edit quote</button><button type="submit" class="btn">Continue: pick your date →</button></div>
+  <p class="microcopy">We use your details only to plan your party. No payment is taken online.</p>
+ </form>
 </div>
-<div><div class="card"><h3>How booking works</h3><ul class="checks"><li>Choose an available date and time.</li><li>Add your address, guest count and preferences.</li><li>Get your confirmation by email.</li></ul></div>
+<p class="q-skip"><a href="#booking-calendar" data-q-skip>Skip the quote and go straight to the calendar ↓</a></p>
+</div></section>
+<section id="booking-calendar"><div class="wrap"><div class="grid g-book">
+<div class="acuity"><iframe data-src="{ACUITY}" src="{ACUITY}" title="Schedule your hibachi party" width="100%" height="800" frameborder="0" allow="payment" loading="lazy"></iframe>
+</div>
+<div><div class="card"><h3>How booking works</h3><ul class="checks"><li>Get your instant quote above.</li><li>Pick an available date and time; your details are already filled in.</li><li>Get your confirmation by email. No payment online.</li></ul></div>
 <div class="card" style="margin-top:18px"><h3>Questions first?</h3><p>Email <a href="mailto:{EMAIL}" data-cta="book-email">{EMAIL}</a><br>Call or text <a href="{TEL_HREF}" data-cta="book-call">{TEL_DISPLAY}</a></p><p class="microcopy">We serve {STATE} only.</p></div></div>
 </div></div></section>
 <script src="https://embed.acuityscheduling.com/js/embed.js" defer></script>'''
