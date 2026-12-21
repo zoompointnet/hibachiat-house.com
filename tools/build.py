@@ -13,7 +13,7 @@ TEL_DISPLAY = '(470) 370-8241'
 EMAIL = 'Hibachiathouse@gmail.com'
 ACUITY = 'https://app.acuityscheduling.com/schedule.php?owner=41014008&appointmentType=101235547&ref=embedded_csp'
 STATE = 'Georgia'
-CSSV = 12                                         # bump after CSS/JS edits (assets are cached as immutable)
+CSSV = 13                                         # bump after CSS/JS edits (assets are cached as immutable)
 e = html.escape
 TEL_HREF = 'tel:' + TEL if TEL else '/book/'
 SMS_HREF = 'sms:' + TEL if TEL else '/book/'
@@ -425,7 +425,7 @@ bk = f'''{page_head('Get Your Instant Quote & Book Online', f'See your price in 
    <ul class="qx-lines" data-q-lines></ul>
    <div data-q-slot2>{QX_EDIT}</div>
    <p class="qx-dep" data-q-deposit hidden>Parties over {DEPOSIT_OVER} guests need a deposit. We will confirm the amount with you.</p>
-   <p class="qx-fine">Includes the ${TRAVEL_FEE} travel fee (up to {TRAVEL_MILES} miles; +${TRAVEL_PER_MILE}/mile beyond). No sales tax. Gratuity not included. {PAYMENT}.</p>
+   <p class="qx-fine">No sales tax. Travel fee and gratuity not included. {PAYMENT}.</p>
   </aside>
  </div>
  <div class="qx-done" hidden>

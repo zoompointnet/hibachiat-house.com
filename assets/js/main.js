@@ -76,8 +76,7 @@
       if(u)lines.push([u+' under 3','Free']);
       if(food<C.min)lines.push(['$'+C.min+' event minimum','+'+money(C.min-food)]);
       C.upgrades.concat(C.apps).forEach(function(it){var n=q(it[0]);if(n){add+=n*it[2];lines.push([it[1]+' × '+n,'+'+money(n*it[2])]);extras.push(it[1]+' x'+n)}});
-      lines.push(['Travel fee (≤'+C.travelMiles+' mi)','+'+money(C.travel)]);
-      var total=Math.max(food,C.min)+add+C.travel,payers=a+k;
+      var total=Math.max(food,C.min)+add,payers=a+k;
       return {adults:a,kids:k,under3:u,guests:a+k+u,extras:extras,lines:lines,total:total,pp:payers?Math.round(total/payers):0};
     };
     var render=function(){

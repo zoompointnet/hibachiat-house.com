@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-<url><loc>https://hibachiat-house.com/</loc><lastmod>2026-12-20</lastmod>
+<url><loc>https://hibachiat-house.com/</loc><lastmod>2026-12-21</lastmod>
   <image:image><image:loc>https://hibachiat-house.com/assets/img/pool-party-aerial-1400.webp</image:loc></image:image>
   <image:image><image:loc>https://hibachiat-house.com/assets/img/hibachi-fire-show-1400.webp</image:loc></image:image>
   <video:video><video:thumbnail_loc>https://hibachiat-house.com/assets/video/hibachi-onion-volcano-poster.webp</video:thumbnail_loc><video:title>Onion volcano | Hibachi at House hibachi at home</video:title><video:description>Hibachi chef lights the onion volcano and grills fresh vegetables at a poolside party at home.</video:description><video:content_loc>https://hibachiat-house.com/assets/video/hibachi-onion-volcano.mp4</video:content_loc><video:duration>15</video:duration><video:publication_date>2026-12-12</video:publication_date><video:family_friendly>yes</video:family_friendly></video:video>
   <video:video><video:thumbnail_loc>https://hibachiat-house.com/assets/video/hibachi-fried-rice-poster.webp</video:thumbnail_loc><video:title>Fried rice | Hibachi at House hibachi at home</video:title><video:description>Hibachi chef cooks fried rice on the flat-top grill while guests watch at a backyard party.</video:description><video:content_loc>https://hibachiat-house.com/assets/video/hibachi-fried-rice.mp4</video:content_loc><video:duration>11</video:duration><video:publication_date>2026-12-12</video:publication_date><video:family_friendly>yes</video:family_friendly></video:video>
   <video:video><video:thumbnail_loc>https://hibachiat-house.com/assets/video/hibachi-food-toss-poster.webp</video:thumbnail_loc><video:title>Food toss | Hibachi at House hibachi at home</video:title><video:description>Guests try to catch food tossed by the hibachi chef during a party at home.</video:description><video:content_loc>https://hibachiat-house.com/assets/video/hibachi-food-toss.mp4</video:content_loc><video:duration>7</video:duration><video:publication_date>2026-12-12</video:publication_date><video:family_friendly>yes</video:family_friendly></video:video>
 </url>
-<url><loc>https://hibachiat-house.com/menu/</loc><lastmod>2026-12-20</lastmod>
+<url><loc>https://hibachiat-house.com/menu/</loc><lastmod>2026-12-21</lastmod>
 </url>
-<url><loc>https://hibachiat-house.com/gallery/</loc><lastmod>2026-12-20</lastmod>
+<url><loc>https://hibachiat-house.com/gallery/</loc><lastmod>2026-12-21</lastmod>
   <image:image><image:loc>https://hibachiat-house.com/assets/img/hibachi-fire-show-1400.webp</image:loc></image:image>
   <image:image><image:loc>https://hibachiat-house.com/assets/img/grill-flames-steak-shrimp-1400.webp</image:loc></image:image>
   <image:image><image:loc>https://hibachiat-house.com/assets/img/pool-party-aerial-1400.webp</image:loc></image:image>
@@ -21,13 +21,13 @@
   <video:video><video:thumbnail_loc>https://hibachiat-house.com/assets/video/hibachi-fried-rice-poster.webp</video:thumbnail_loc><video:title>Fried rice | Hibachi at House hibachi at home</video:title><video:description>Hibachi chef cooks fried rice on the flat-top grill while guests watch at a backyard party.</video:description><video:content_loc>https://hibachiat-house.com/assets/video/hibachi-fried-rice.mp4</video:content_loc><video:duration>11</video:duration><video:publication_date>2026-12-12</video:publication_date><video:family_friendly>yes</video:family_friendly></video:video>
   <video:video><video:thumbnail_loc>https://hibachiat-house.com/assets/video/hibachi-food-toss-poster.webp</video:thumbnail_loc><video:title>Food toss | Hibachi at House hibachi at home</video:title><video:description>Guests try to catch food tossed by the hibachi chef during a party at home.</video:description><video:content_loc>https://hibachiat-house.com/assets/video/hibachi-food-toss.mp4</video:content_loc><video:duration>7</video:duration><video:publication_date>2026-12-12</video:publication_date><video:family_friendly>yes</video:family_friendly></video:video>
 </url>
-<url><loc>https://hibachiat-house.com/how-it-works/</loc><lastmod>2026-12-20</lastmod>
+<url><loc>https://hibachiat-house.com/how-it-works/</loc><lastmod>2026-12-21</lastmod>
   <image:image><image:loc>https://hibachiat-house.com/assets/img/tent-party-setup-1400.webp</image:loc></image:image>
 </url>
-<url><loc>https://hibachiat-house.com/service-areas/</loc><lastmod>2026-12-20</lastmod>
+<url><loc>https://hibachiat-house.com/service-areas/</loc><lastmod>2026-12-21</lastmod>
 </url>
-<url><loc>https://hibachiat-house.com/faq/</loc><lastmod>2026-12-20</lastmod>
+<url><loc>https://hibachiat-house.com/faq/</loc><lastmod>2026-12-21</lastmod>
 </url>
-<url><loc>https://hibachiat-house.com/book/</loc><lastmod>2026-12-20</lastmod>
+<url><loc>https://hibachiat-house.com/book/</loc><lastmod>2026-12-21</lastmod>
 </url>
 </urlset>
