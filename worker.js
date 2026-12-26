@@ -55,7 +55,7 @@ export default {
 };
 
 const LEAD_KEYS = ['firstName', 'lastName', 'phone', 'email', 'address', 'event', 'allergies',
-  'adults', 'kids', 'under3', 'extras', 'total', 'quote', 'page', 'gclid'];
+  'adults', 'kids', 'under3', 'extras', 'total', 'quote', 'page', 'gclid', 'test'];
 
 async function handleLead(request, env, ctx) {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
