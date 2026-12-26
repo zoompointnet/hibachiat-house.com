@@ -52,3 +52,6 @@ function doPost(e) {
 function money(n) { n = Number(n || 0); return '$' + n.toLocaleString('en-US'); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function out(s) { return ContentService.createTextOutput(s); }
+
+// Run once from the editor if "send email" was left unticked when authorizing: asks again for every permission.
+function authorize() { ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL); }
